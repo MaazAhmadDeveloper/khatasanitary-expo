@@ -1,47 +1,17 @@
-import { View, Text, StyleSheet } from 'react-native';
-import { Colors, FontSize, FontWeight, Spacing } from '@/constants/theme';
+import { View, Text } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 
 export default function ReportsScreen() {
   return (
-    <View style={styles.container}>
-      <View style={styles.content}>
-        <Ionicons name="document-text-outline" size={64} color={Colors.gray[300]} />
-        <Text style={styles.title}>Reports</Text>
-        <Text style={styles.subtitle}>
+    <View className="flex-1 bg-white">
+      <View className="flex-1 items-center justify-center gap-4 px-5">
+        <Ionicons name="document-text-outline" size={64} color="#E0E0E0" />
+        <Text className="text-2xl font-bold text-black">Reports</Text>
+        <Text className="text-base text-gray-600 text-center">
           Generate business reports and statements.
         </Text>
-        <Text style={styles.coming}>Coming soon</Text>
+        <Text className="text-sm font-medium text-gray-500">Coming soon</Text>
       </View>
     </View>
   );
 }
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: Colors.background,
-  },
-  content: {
-    flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: Spacing.lg,
-    paddingHorizontal: Spacing.xl,
-  },
-  title: {
-    fontSize: FontSize.xxl,
-    fontWeight: FontWeight.bold,
-    color: Colors.black,
-  },
-  subtitle: {
-    fontSize: FontSize.md,
-    color: Colors.textSecondary,
-    textAlign: 'center',
-  },
-  coming: {
-    fontSize: FontSize.sm,
-    fontWeight: FontWeight.medium,
-    color: Colors.gray[500],
-  },
-});

@@ -1,30 +1,21 @@
-import {
-  TouchableOpacity,
-  Text,
-  StyleSheet,
-  ViewStyle,
-  TextStyle,
-  StyleProp,
-  GestureResponderEvent,
-} from 'react-native';
-import { Colors, FontSize, FontWeight } from '@/constants/theme';
+import { TouchableOpacity, Text, GestureResponderEvent } from 'react-native';
 
 interface IconButtonProps {
   icon: React.ReactNode;
   label?: string;
   onPress?: (event: GestureResponderEvent) => void;
-  style?: StyleProp<ViewStyle>;
+  className?: string;
 }
 
-export function IconButton({ icon, label, onPress, style }: IconButtonProps) {
+export function IconButton({ icon, label, onPress, className }: IconButtonProps) {
   return (
     <TouchableOpacity
-      style={[styles.button, style]}
+      className={`items-center justify-center p-2 ${className ?? ''}`}
       onPress={onPress}
       activeOpacity={0.7}
     >
       {icon}
-      {label && <Text style={styles.label}>{label}</Text>}
+      {label && <Text className="text-xs font-medium text-gray-600 mt-1">{label}</Text>}
     </TouchableOpacity>
   );
 }
@@ -33,43 +24,19 @@ interface IconLabelProps {
   icon: React.ReactNode;
   label: string;
   onPress?: (event: GestureResponderEvent) => void;
-  style?: StyleProp<ViewStyle>;
-  labelStyle?: StyleProp<TextStyle>;
+  className?: string;
+  textClassName?: string;
 }
 
-export function IconLabel({ icon, label, onPress, style, labelStyle }: IconLabelProps) {
+export function IconLabel({ icon, label, onPress, className, textClassName }: IconLabelProps) {
   return (
     <TouchableOpacity
-      style={[styles.iconLabelContainer, style]}
+      className={`flex-row items-center gap-1 ${className ?? ''}`}
       onPress={onPress}
       activeOpacity={0.7}
     >
       {icon}
-      <Text style={[styles.iconLabelText, labelStyle]}>{label}</Text>
+      <Text className={`text-sm font-medium text-gray-600 ${textClassName ?? ''}`}>{label}</Text>
     </TouchableOpacity>
   );
 }
-
-const styles = StyleSheet.create({
-  button: {
-    alignItems: 'center',
-    justifyContent: 'center',
-    padding: 8,
-  },
-  label: {
-    fontSize: FontSize.xs,
-    fontWeight: FontWeight.medium,
-    color: Colors.textSecondary,
-    marginTop: 4,
-  },
-  iconLabelContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 4,
-  },
-  iconLabelText: {
-    fontSize: FontSize.sm,
-    fontWeight: FontWeight.medium,
-    color: Colors.textSecondary,
-  },
-});

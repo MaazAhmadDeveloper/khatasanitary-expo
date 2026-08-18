@@ -1,10 +1,9 @@
-import { View, Text, FlatList, StyleSheet, TouchableOpacity, ActivityIndicator } from 'react-native';
+import { View, Text, FlatList, TouchableOpacity, ActivityIndicator } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
-import { useState } from 'react';
+import { useCallback, useState } from 'react';
 import { useFocusEffect } from 'expo-router';
 
-import { Colors, BorderRadius, FontSize, FontWeight, Spacing } from '@/constants/theme';
 import { SearchInput } from '@/components/ui/Input';
 import { StockItemCard } from '@/components/StockItemCard';
 import { getAllStock } from '@/services/stockService';
@@ -33,22 +32,23 @@ export default function StockScreen() {
     setFiltered(result);
   };
 
-  const loadStock = async () => {
-    setLoading(true);
-    try {
-      const data = await getAllStock();
-      setStock(data);
-      applyFilters(data, '', 'All Items');
-    } catch (e) {
-      console.error('Failed to load stock', e);
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  useFocusEffect(() => {
-    loadStock();
-  });
+  useFocusEffect(
+    useCallback(() => {
+      async function loadStock() {
+        setLoading(true);
+        try {
+          const data = await getAllStock();
+          setStock(data);
+          applyFilters(data, '', 'All Items');
+        } catch (e) {
+          console.error('Failed to load stock', e);
+        } finally {
+          setLoading(false);
+        }
+      }
+      loadStock();
+    }, [])
+  );
 
   const onSearchChange = (text: string) => {
     setSearch(text);
@@ -60,21 +60,20 @@ export default function StockScreen() {
     applyFilters(stock, search, category);
   };
 
-
   return (
-    <SafeAreaView style={styles.safeArea}>
-      <View style={styles.container}>
+    <SafeAreaView className="flex-1 bg-white">
+      <View className="flex-1 px-3">
         {/* Header */}
-        <View style={styles.header}>
-          <TouchableOpacity style={styles.headerButton} onPress={() => {}}>
-            <Ionicons name="menu" size={24} color={Colors.black} />
+        <View className="flex-row items-center justify-between py-2 border-b border-gray-200">
+          <TouchableOpacity className="p-1.5" onPress={() => {}}>
+            <Ionicons name="menu" size={24} color="#000000" />
           </TouchableOpacity>
-          <Text style={styles.headerTitle}>Business Ledger</Text>
-          <View style={styles.headerSpacer} />
+          <Text className="text-base font-semibold text-black flex-1 text-center">Business Ledger</Text>
+          <View className="w-9" />
         </View>
 
         {/* Search */}
-        <View style={styles.searchContainer}>
+        <View className="my-3">
           <SearchInput
             placeholder="Search stock items..."
             value={search}
@@ -88,7 +87,7 @@ export default function StockScreen() {
           keyExtractor={(item) => item}
           horizontal
           showsHorizontalScrollIndicator={false}
-          contentContainerStyle={styles.chipList}
+          contentContainerClassName="gap-2 pb-2 h-10"
           renderItem={({ item }) => (
             <Chip
               label={item}
@@ -100,11 +99,11 @@ export default function StockScreen() {
 
         {/* Stock list */}
         {loading ? (
-          <ActivityIndicator style={styles.loader} size="large" color={Colors.black} />
+          <ActivityIndicator className="mt-10" size="large" color="#000000" />
         ) : filtered.length === 0 ? (
-          <View style={styles.emptyContainer}>
-            <Ionicons name="cube-outline" size={48} color={Colors.gray[300]} />
-            <Text style={styles.emptyText}>No stock items found</Text>
+          <View className="items-center justify-center mt-16 gap-2">
+            <Ionicons name="cube-outline" size={48} color="#E0E0E0" />
+            <Text className="text-sm text-gray-600">No stock items found</Text>
           </View>
         ) : (
           <FlatList
@@ -116,8 +115,12 @@ export default function StockScreen() {
         )}
 
         {/* FAB */}
-        <TouchableOpacity style={styles.fab} activeOpacity={0.7} onPress={() => {}}>
-          <Ionicons name="add" size={28} color={Colors.white} />
+        <TouchableOpacity
+          className="absolute bottom-6 right-6 w-14 h-14 rounded-full bg-black items-center justify-center shadow-md elevation-4"
+          activeOpacity={0.7}
+          onPress={() => {}}
+        >
+          <Ionicons name="add" size={28} color="#FFFFFF" />
         </TouchableOpacity>
       </View>
     </SafeAreaView>
@@ -135,109 +138,21 @@ function Chip({
 }) {
   return (
     <TouchableOpacity
-      style={[
-        styles.chip,
-        selected ? styles.chipActive : styles.chipInactive,
-      ]}
+      className={[
+        'px-4 py-2 rounded-full items-center justify-center',
+        selected ? 'bg-black' : 'bg-white border border-gray-400',
+      ].join(' ')}
       onPress={onPress}
       activeOpacity={0.7}
     >
-      <Text style={[styles.chipText, selected ? styles.chipTextActive : styles.chipTextInactive]}>
+      <Text
+        className={[
+          'text-sm font-medium',
+          selected ? 'text-white' : 'text-gray-800',
+        ].join(' ')}
+      >
         {label}
       </Text>
     </TouchableOpacity>
   );
 }
-
-const styles = StyleSheet.create({
-  safeArea: {
-    flex: 1,
-    backgroundColor: Colors.white,
-  },
-  container: {
-    flex: 1,
-    paddingHorizontal: Spacing.md,
-  },
-  header: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingVertical: Spacing.sm,
-    borderBottomWidth: 1,
-    borderBottomColor: Colors.border,
-  },
-  headerButton: {
-    padding: 6,
-  },
-  headerTitle: {
-    fontSize: FontSize.md,
-    fontWeight: FontWeight.semibold,
-    color: Colors.black,
-    flex: 1,
-    textAlign: 'center',
-  },
-  headerSpacer: {
-    width: 36,
-  },
-  searchContainer: {
-    marginVertical: Spacing.md,
-  },
-  chipList: {
-    gap: Spacing.sm,
-    paddingBottom: Spacing.sm,
-  },
-  chip: {
-    paddingHorizontal: 16,
-    paddingVertical: 8,
-    borderRadius: BorderRadius.full,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  chipActive: {
-    backgroundColor: Colors.black,
-  },
-  chipInactive: {
-    backgroundColor: Colors.white,
-    borderWidth: 1,
-    borderColor: Colors.borderDark,
-  },
-  chipText: {
-    fontSize: FontSize.sm,
-    fontWeight: FontWeight.medium,
-  },
-  chipTextActive: {
-    color: Colors.white,
-  },
-  chipTextInactive: {
-    color: Colors.gray[800],
-  },
-  loader: {
-    marginTop: 40,
-  },
-  emptyContainer: {
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginTop: 60,
-    gap: Spacing.sm,
-  },
-  emptyText: {
-    fontSize: FontSize.sm,
-    color: Colors.textSecondary,
-  },
-  fab: {
-    position: 'absolute',
-    bottom: 24,
-    right: 24,
-    width: 56,
-    height: 56,
-    borderRadius: BorderRadius.full,
-    backgroundColor: Colors.black,
-    alignItems: 'center',
-    justifyContent: 'center',
-    shadowColor: Colors.black,
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.15,
-    shadowRadius: 12,
-    elevation: 4,
-  },
-});

@@ -1,13 +1,4 @@
-import {
-  TouchableOpacity,
-  Text,
-  StyleSheet,
-  ViewStyle,
-  TextStyle,
-  StyleProp,
-  GestureResponderEvent,
-} from 'react-native';
-import { Colors, BorderRadius } from '@/constants/theme';
+import { TouchableOpacity, Text, GestureResponderEvent } from 'react-native';
 
 type ButtonVariant = 'primary' | 'secondary' | 'outline' | 'ghost';
 type ButtonSize = 'sm' | 'md' | 'lg';
@@ -19,16 +10,23 @@ interface ButtonProps {
   size?: ButtonSize;
   icon?: React.ReactNode;
   iconPosition?: 'left' | 'right';
-  style?: StyleProp<ViewStyle>;
-  textStyle?: StyleProp<TextStyle>;
+  className?: string;
+  textClassName?: string;
   disabled?: boolean;
   fullWidth?: boolean;
 }
 
-const sizeStyles: Record<ButtonSize, { paddingVertical: number; paddingHorizontal: number; fontSize: number }> = {
-  sm: { paddingVertical: 6, paddingHorizontal: 14, fontSize: 13 },
-  md: { paddingVertical: 10, paddingHorizontal: 20, fontSize: 15 },
-  lg: { paddingVertical: 14, paddingHorizontal: 28, fontSize: 16 },
+const sizeClasses: Record<ButtonSize, { button: string; text: string }> = {
+  sm: { button: 'py-1.5 px-3.5', text: 'text-[13px]' },
+  md: { button: 'py-2.5 px-5', text: 'text-[15px]' },
+  lg: { button: 'py-3.5 px-7', text: 'text-base' },
+};
+
+const variantClasses: Record<ButtonVariant, { button: string; text: string }> = {
+  primary: { button: 'bg-black', text: 'text-white' },
+  secondary: { button: 'bg-white', text: 'text-black' },
+  outline: { button: 'bg-white border border-gray-400', text: 'text-black' },
+  ghost: { button: 'bg-transparent', text: 'text-black' },
 };
 
 export function Button({
@@ -38,58 +36,41 @@ export function Button({
   size = 'md',
   icon,
   iconPosition = 'left',
-  style,
-  textStyle,
+  className,
+  textClassName,
   disabled = false,
   fullWidth = false,
 }: ButtonProps) {
-  const sizeStyle = sizeStyles[size];
-
-  const buttonStyle: StyleProp<ViewStyle> = [
-    styles.base,
-    {
-      paddingVertical: sizeStyle.paddingVertical,
-      paddingHorizontal: sizeStyle.paddingHorizontal,
-      borderRadius: BorderRadius.md,
-      opacity: disabled ? 0.5 : 1,
-      alignSelf: fullWidth ? 'stretch' : 'auto',
-      backgroundColor: variant === 'primary' ? Colors.black : Colors.white,
-      borderWidth: variant === 'outline' ? 1 : 0,
-      borderColor: Colors.borderDark,
-      flexDirection: icon ? 'row' : 'column',
-      alignItems: 'center',
-      justifyContent: 'center',
-      gap: icon ? 8 : 0,
-    },
-    style,
-  ];
-
-  const textStyleComputed: StyleProp<TextStyle> = [
-    {
-      fontSize: sizeStyle.fontSize,
-      fontWeight: '600',
-      color: variant === 'primary' ? Colors.white : Colors.black,
-    },
-    textStyle,
-  ];
+  const sizeClass = sizeClasses[size];
+  const variantClass = variantClasses[variant];
 
   return (
     <TouchableOpacity
-      style={buttonStyle}
+      className={[
+        'flex-row items-center justify-center rounded-lg',
+        sizeClass.button,
+        variantClass.button,
+        disabled ? 'opacity-50' : 'opacity-100',
+        fullWidth ? 'self-stretch' : 'self-auto',
+        icon ? 'gap-2' : '',
+        className,
+      ].join(' ')}
       onPress={onPress}
       disabled={disabled}
       activeOpacity={0.7}
     >
       {icon && iconPosition === 'left' && icon}
-      <Text style={textStyleComputed}>{title}</Text>
+      <Text
+        className={[
+          'font-semibold',
+          sizeClass.text,
+          variantClass.text,
+          textClassName,
+        ].join(' ')}
+      >
+        {title}
+      </Text>
       {icon && iconPosition === 'right' && icon}
     </TouchableOpacity>
   );
 }
-
-const styles = StyleSheet.create({
-  base: {
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-});

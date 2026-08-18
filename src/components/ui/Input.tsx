@@ -1,18 +1,10 @@
-import {
-  View,
-  TextInput,
-  StyleSheet,
-  TextInputProps,
-  ViewStyle,
-  StyleProp,
-} from 'react-native';
-import { Colors, BorderRadius, FontSize } from '@/constants/theme';
+import { View, TextInput, TextInputProps } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 
 interface InputProps extends Omit<TextInputProps, 'style' | 'value' | 'onChangeText' | 'placeholder'> {
   placeholder?: string;
   icon?: React.ReactNode;
-  style?: StyleProp<ViewStyle>;
+  className?: string;
   value?: string;
   onChangeText?: (text: string) => void;
 }
@@ -20,21 +12,21 @@ interface InputProps extends Omit<TextInputProps, 'style' | 'value' | 'onChangeT
 export function Input({
   placeholder = '',
   icon,
-  style,
+  className,
   value,
   onChangeText,
   ...props
 }: InputProps) {
   return (
-    <View style={[styles.container, style]}>
+    <View className={`flex-row items-center bg-white border border-gray-200 rounded-lg px-3 ${className ?? ''}`}>
       {icon && icon}
       <TextInput
-        style={styles.input}
+        className="flex-1 text-base text-black py-2.5"
         placeholder={placeholder}
-        placeholderTextColor={Colors.textTertiary}
+        placeholderTextColor="#9E9E9E"
         value={value}
         onChangeText={onChangeText}
-        selectionColor={Colors.black}
+        selectionColor="#000000"
         {...props}
       />
     </View>
@@ -45,41 +37,20 @@ export function SearchInput({
   placeholder = 'Search...',
   value,
   onChangeText,
-  style,
+  className,
 }: {
   placeholder?: string;
   value?: string;
   onChangeText?: (text: string) => void;
-  style?: StyleProp<ViewStyle>;
+  className?: string;
 }) {
   return (
     <Input
       placeholder={placeholder}
-      icon={<Ionicons name="search-outline" size={20} color={Colors.textSecondary} style={styles.searchIcon} />}
+      icon={<Ionicons name="search-outline" size={20} color="#616161" className="mr-2" />}
       value={value}
       onChangeText={onChangeText}
-      style={style}
+      className={className}
     />
   );
 }
-
-const styles = StyleSheet.create({
-  container: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: Colors.background,
-    borderWidth: 1,
-    borderColor: Colors.border,
-    borderRadius: BorderRadius.md,
-    paddingHorizontal: 12,
-  },
-  input: {
-    flex: 1,
-    fontSize: FontSize.md,
-    color: Colors.text,
-    paddingVertical: 10,
-  },
-  searchIcon: {
-    marginRight: 8,
-  },
-});

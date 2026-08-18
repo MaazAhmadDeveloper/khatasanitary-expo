@@ -1,6 +1,6 @@
 import * as SQLite from 'expo-sqlite';
 import type { SQLiteDatabase } from 'expo-sqlite';
-import { AppSettings, Bill, Customer, CustomerSummary, Stock, Transaction } from '@/types';
+import { AppSettings, Bill, BillItem, Customer, CustomerSummary, Stock, Transaction } from '@/types';
 
 const DATABASE_NAME = 'khata_sanitary.db';
 const DATABASE_VERSION = 1;
@@ -183,6 +183,21 @@ export function transformBill(row: Record<string, unknown> | null): Bill | null 
     notes: (row.notes as string) ?? null,
     createdAt: (row.created_at as number) ?? 0,
     updatedAt: (row.updated_at as number) ?? 0,
+  };
+}
+
+export function transformBillItem(row: Record<string, unknown> | null): BillItem | null {
+  if (!row) {
+    return null;
+  }
+  return {
+    id: row.id as string,
+    billId: (row.bill_id as string) ?? '',
+    stockId: (row.stock_id as string) ?? null,
+    name: (row.name as string) ?? '',
+    quantity: (row.quantity as number) ?? 0,
+    price: (row.price as number) ?? 0,
+    total: (row.total as number) ?? 0,
   };
 }
 

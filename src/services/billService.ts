@@ -1,5 +1,5 @@
-import { Bill } from '@/types';
-import { transformBill, getDb } from '@/services/db';
+import { Bill, BillItem } from '@/types';
+import { transformBill, transformBillItem, getDb } from '@/services/db';
 
 export async function getAllBills(): Promise<Bill[]> {
   const db = await getDb();
@@ -16,6 +16,36 @@ export async function getBill(id: string): Promise<Bill | null> {
     id
   );
   return transformBill(row);
+}
+
+export async function getBillItems(billId: string): Promise<BillItem[]> {
+  const db = await getDb();
+  const rows = await db.getAllAsync<Record<string, unknown>>(
+    'SELECT * FROM bill_items WHERE bill_id = ?',
+    billId
+  );
+  return rows.map(transformBillItem).filter((item): item is BillItem => item !== null);
+}
+
+export async function createBillItem(item: Omit<BillItem, 'id'>): Promise<BillItem> {
+  const db = await getDb();
+  const now = Date.now();
+  const id = `bi_${now}_${Math.random().toString(36).slice(2, 9)}`;
+  await db.runAsync(
+    'INSERT INTO bill_items (id, bill_id, stock_id, name, quantity, price, total) VALUES (?, ?, ?, ?, ?, ?, ?)',
+    id,
+    item.billId,
+    item.stockId ?? null,
+    item.name,
+    item.quantity,
+    item.price,
+    item.total
+  );
+  const row = await db.getFirstAsync<Record<string, unknown>>(
+    'SELECT * FROM bill_items WHERE id = ?',
+    id
+  );
+  return transformBillItem(row) as BillItem;
 }
 
 export async function createBill(bill: Omit<Bill, 'id' | 'createdAt' | 'updatedAt'>): Promise<Bill> {

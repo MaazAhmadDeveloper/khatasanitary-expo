@@ -1,32 +1,31 @@
 import { Tabs } from 'expo-router';
-import { Colors, FontSize, FontWeight } from '@/constants/theme';
 import { Ionicons } from '@expo/vector-icons';
 
 export default function TabLayout() {
   return (
     <Tabs
       screenOptions={{
-        tabBarActiveTintColor: Colors.black,
-        tabBarInactiveTintColor: Colors.gray[500],
+        tabBarActiveTintColor: '#000000',
+        tabBarInactiveTintColor: '#9E9E9E',
         tabBarLabelStyle: {
-          fontSize: FontSize.xs,
-          fontWeight: FontWeight.medium,
+          fontSize: 12,
+          fontWeight: '500',
         },
         tabBarStyle: {
-          backgroundColor: Colors.white,
-          borderTopColor: Colors.border,
+          backgroundColor: '#FFFFFF',
+          borderTopColor: '#E0E0E0',
           borderTopWidth: 1,
           height: 60,
         },
         headerStyle: {
-          backgroundColor: Colors.white,
+          backgroundColor: '#FFFFFF',
         },
         headerTitleStyle: {
-          color: Colors.black,
-          fontSize: FontSize.md,
-          fontWeight: FontWeight.semibold,
+          color: '#000000',
+          fontSize: 16,
+          fontWeight: '600',
         },
-        headerTintColor: Colors.black,
+        headerTintColor: '#000000',
         tabBarHideOnKeyboard: true,
       }}
     >

@@ -1,5 +1,4 @@
-import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
-import { Colors, BorderRadius, FontSize, FontWeight, Spacing } from '@/constants/theme';
+import { View, Text, TouchableOpacity } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import type { Transaction } from '@/types';
 
@@ -17,30 +16,30 @@ export function TransactionRow({ transaction, runningBalance, onPress }: Transac
 
   return (
     <TouchableOpacity
-      style={styles.row}
+      className="flex-row items-center justify-between py-3 border-b border-gray-200"
       onPress={() => onPress?.(transaction)}
       activeOpacity={0.7}
     >
-      <View style={styles.leftSection}>
-        <View style={styles.iconContainer}>
+      <View className="flex-row items-center gap-2 flex-1">
+        <View className="w-9 h-9 rounded-full bg-gray-100 items-center justify-center">
           <Ionicons
             name={isGot ? 'arrow-up' : 'arrow-down'}
             size={18}
-            color={Colors.black}
+            color="#000000"
           />
         </View>
-        <View style={styles.infoContainer}>
-          <Text style={styles.description}>
+        <View className="gap-0.5">
+          <Text className="text-base font-medium text-black">
             {transaction.note || (isGot ? 'Cash received' : 'Items purchased')}
           </Text>
-          <Text style={styles.timestamp}>
+          <Text className="text-sm text-gray-600">
             {formatDate(transaction.date)}
           </Text>
         </View>
       </View>
-      <View style={styles.rightSection}>
-        {balanceText ? <Text style={styles.balance}>{balanceText}</Text> : null}
-        <Text style={[styles.amount, { color: Colors.black }]}>{amountText}</Text>
+      <View className="items-end">
+        {balanceText ? <Text className="text-xs text-gray-600 mb-0.5">{balanceText}</Text> : null}
+        <Text className="text-base font-semibold text-black">{amountText}</Text>
       </View>
     </TouchableOpacity>
   );
@@ -54,52 +53,3 @@ function formatDate(ts: number) {
     year: 'numeric',
   });
 }
-
-const styles = StyleSheet.create({
-  row: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingVertical: Spacing.md,
-    borderBottomWidth: 1,
-    borderBottomColor: Colors.border,
-  },
-  leftSection: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: Spacing.sm,
-    flex: 1,
-  },
-  iconContainer: {
-    width: 36,
-    height: 36,
-    borderRadius: BorderRadius.full,
-    backgroundColor: Colors.gray[100],
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  infoContainer: {
-    gap: 2,
-  },
-  description: {
-    fontSize: FontSize.md,
-    fontWeight: FontWeight.medium,
-    color: Colors.black,
-  },
-  timestamp: {
-    fontSize: FontSize.sm,
-    color: Colors.textSecondary,
-  },
-  rightSection: {
-    alignItems: 'flex-end',
-  },
-  amount: {
-    fontSize: FontSize.md,
-    fontWeight: FontWeight.semibold,
-  },
-  balance: {
-    fontSize: FontSize.xs,
-    color: Colors.textSecondary,
-    marginBottom: 2,
-  },
-});

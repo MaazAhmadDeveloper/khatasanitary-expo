@@ -1,5 +1,4 @@
-import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
-import { Colors, FontSize, FontWeight, Spacing } from '@/constants/theme';
+import { View, Text, TouchableOpacity } from 'react-native';
 import { Avatar } from '@/components/ui/Avatar';
 import { Badge } from '@/components/ui/Badge';
 import type { Customer } from '@/types';
@@ -30,20 +29,20 @@ export function CustomerCard({ customer, onPress }: CustomerCardProps) {
 
   return (
     <TouchableOpacity
-      style={styles.card}
+      className="bg-white border-b border-gray-200 p-3"
       onPress={() => onPress?.(customer)}
       activeOpacity={0.7}
     >
-      <View style={styles.cardContent}>
-        <View style={styles.leftSection}>
+      <View className="flex-row items-center justify-between">
+        <View className="flex-row items-center gap-2 flex-1">
           <Avatar label={customer.name} size={42} />
-          <View style={styles.infoContainer}>
-            <Text style={styles.name}>{customer.name}</Text>
-            {customer.phone ? <Text style={styles.phone}>{customer.phone}</Text> : null}
+          <View className="gap-0.5">
+            <Text className="text-base font-semibold text-black">{customer.name}</Text>
+            {customer.phone ? <Text className="text-sm text-gray-600">{customer.phone}</Text> : null}
           </View>
         </View>
-        <View style={styles.rightSection}>
-          <Text style={styles.balance}>{balanceText}</Text>
+        <View className="items-end gap-1">
+          <Text className="text-base font-semibold text-black">{balanceText}</Text>
           <Badge
             label={status === 'give' ? 'YOU WILL GIVE' : status === 'get' ? 'YOU WILL GET' : 'SETTLED'}
             variant={badgeVariantMap[status]}
@@ -54,44 +53,3 @@ export function CustomerCard({ customer, onPress }: CustomerCardProps) {
     </TouchableOpacity>
   );
 }
-
-const styles = StyleSheet.create({
-  card: {
-    backgroundColor: Colors.white,
-    borderBottomWidth: 1,
-    borderBottomColor: Colors.border,
-    padding: Spacing.md,
-  },
-  cardContent: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-  },
-  leftSection: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: Spacing.sm,
-    flex: 1,
-  },
-  infoContainer: {
-    gap: 2,
-  },
-  name: {
-    fontSize: FontSize.md,
-    fontWeight: FontWeight.semibold,
-    color: Colors.black,
-  },
-  phone: {
-    fontSize: FontSize.sm,
-    color: Colors.textSecondary,
-  },
-  rightSection: {
-    alignItems: 'flex-end',
-    gap: 4,
-  },
-  balance: {
-    fontSize: FontSize.md,
-    fontWeight: FontWeight.semibold,
-    color: Colors.black,
-  },
-});

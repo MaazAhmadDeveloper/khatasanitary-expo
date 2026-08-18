@@ -1,21 +1,13 @@
-import {
-  View,
-  Text,
-  StyleSheet,
-  ViewStyle,
-  TextStyle,
-  StyleProp,
-} from 'react-native';
-import { Colors } from '@/constants/theme';
+import { View, Text } from 'react-native';
 
 interface AvatarProps {
   label: string;
   size?: number;
-  style?: StyleProp<ViewStyle>;
-  textStyle?: StyleProp<TextStyle>;
+  className?: string;
+  textClassName?: string;
 }
 
-export function Avatar({ label, size = 36, style, textStyle }: AvatarProps) {
+export function Avatar({ label, size = 36, className, textClassName }: AvatarProps) {
   const initials = label
     .split(' ')
     .map((w) => w[0])
@@ -25,27 +17,15 @@ export function Avatar({ label, size = 36, style, textStyle }: AvatarProps) {
 
   return (
     <View
-      style={[
-        styles.avatar,
-        { width: size, height: size, borderRadius: size / 2 },
-        style,
-      ]}
+      className={`bg-gray-200 items-center justify-center ${className ?? ''}`}
+      style={{ width: size, height: size, borderRadius: size / 2 }}
     >
-      <Text style={[styles.avatarText, { fontSize: size / 2.8 }, textStyle]}>
+      <Text
+        className={`text-black font-semibold ${textClassName ?? ''}`}
+        style={{ fontSize: size / 2.8 }}
+      >
         {initials}
       </Text>
     </View>
   );
 }
-
-const styles = StyleSheet.create({
-  avatar: {
-    backgroundColor: Colors.gray[200],
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  avatarText: {
-    color: Colors.black,
-    fontWeight: '600',
-  },
-});

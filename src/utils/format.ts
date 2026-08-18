@@ -1,5 +1,3 @@
-import { Colors } from '@/constants/theme';
-
 export const CurrencySymbol = '₹';
 
 export function formatAmount(amount: number): string {
@@ -15,9 +13,9 @@ export function formatAmountSigned(amount: number): string {
 }
 
 export function getBalanceColor(amount: number): string {
-  if (amount > 0) return Colors.black;
-  if (amount < 0) return Colors.black;
-  return Colors.textTertiary;
+  if (amount > 0) return '#000000';
+  if (amount < 0) return '#000000';
+  return '#9E9E9E';
 }
 
 export function getBalanceStatus(amount: number): string {

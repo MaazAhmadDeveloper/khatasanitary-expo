@@ -1,10 +1,9 @@
-import { View, Text, FlatList, ScrollView, StyleSheet, TouchableOpacity } from 'react-native';
+import { View, Text, FlatList, ScrollView, TouchableOpacity } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter, useFocusEffect } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
-import { useState } from 'react';
+import { useState, useCallback } from 'react';
 
-import { Colors, FontSize, FontWeight, Spacing } from '@/constants/theme';
 import { Card } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
 import { Badge } from '@/components/ui/Badge';
@@ -19,34 +18,35 @@ export default function HomeScreen() {
   const [summary, setSummary] = useState<DashboardSummary | null>(null);
   const [loading, setLoading] = useState(true);
 
-  const loadSummary = async () => {
-    try {
-      const data = await getDashboardSummary();
-      setSummary(data);
-    } catch (e) {
-      console.error('Failed to load dashboard summary', e);
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  useFocusEffect(() => {
-    loadSummary();
-  });
+  useFocusEffect(
+    useCallback(() => {
+      async function loadSummary() {
+        try {
+          const data = await getDashboardSummary();
+          setSummary(data);
+        } catch (e) {
+          console.error('Failed to load dashboard summary', e);
+        } finally {
+          setLoading(false);
+        }
+      }
+      loadSummary();
+    }, [])
+  );
 
   const totalBalance = summary?.totalBalance ?? 0;
   const totalGave = summary?.totalGave ?? 0;
   const totalGot = summary?.totalGot ?? 0;
 
   return (
-    <SafeAreaView style={styles.safeArea}>
-      <View style={styles.container}>
+    <SafeAreaView className="flex-1 bg-white">
+      <View className="flex-1">
         {/* Header */}
-        <View style={styles.header}>
-          <TouchableOpacity style={styles.headerButton} onPress={() => {}}>
-            <Ionicons name="menu" size={24} color={Colors.black} />
+        <View className="flex-row items-center justify-between px-3 py-2 border-b border-gray-200">
+          <TouchableOpacity className="p-1.5" onPress={() => {}}>
+            <Ionicons name="menu" size={24} color="#000000" />
           </TouchableOpacity>
-          <Text style={styles.headerTitle}>H-F</Text>
+          <Text className="text-lg font-bold text-black">H-F</Text>
           <Badge
             label="Backup: Ready"
             variant="gray"
@@ -55,36 +55,36 @@ export default function HomeScreen() {
         </View>
 
         <ScrollView
-          style={styles.scrollView}
+          className="flex-1"
           showsVerticalScrollIndicator={false}
         >
           {/* Summary Card */}
-          <Card style={styles.summaryCard}>
-            <Text style={styles.summaryLabel}>TOTAL BALANCE</Text>
-            <Text style={styles.summaryAmount}>{formatAmount(totalBalance)}</Text>
+          <Card className="m-3 p-4 items-center">
+            <Text className="text-xs font-medium text-gray-600 tracking-widest uppercase">TOTAL BALANCE</Text>
+            <Text className="text-[40px] font-bold text-black my-2">{formatAmount(totalBalance)}</Text>
             <Button
               title="View Ledger"
               variant="outline"
               size="sm"
-              style={styles.viewLedgerBtn}
+              className="self-stretch my-2"
               onPress={() => router.push('/(tabs)/customers')}
             />
-            <View style={styles.balanceBreakdown}>
+            <View className="flex-row items-center justify-around w-full mt-2 pt-2 border-t border-gray-100">
               <View>
-                <Text style={styles.breakdownLabel}>You will give</Text>
-                <Text style={styles.breakdownAmount}>{formatAmount(totalGave)}</Text>
+                <Text className="text-xs font-medium text-gray-600">You will give</Text>
+                <Text className="text-base font-semibold text-black">{formatAmount(totalGave)}</Text>
               </View>
-              <View style={styles.breakdownDivider} />
-              <View style={styles.breakdownRight}>
-                <Text style={styles.breakdownLabel}>You will get</Text>
-                <Text style={styles.breakdownAmount}>{formatAmount(totalGot)}</Text>
+              <View className="w-px h-7 bg-gray-100" />
+              <View className="items-end">
+                <Text className="text-xs font-medium text-gray-600">You will get</Text>
+                <Text className="text-base font-semibold text-black">{formatAmount(totalGot)}</Text>
               </View>
             </View>
           </Card>
 
           {/* Module Navigation Cards */}
-          <View style={styles.section}>
-            <Text style={styles.sectionLabel}>MODULES</Text>
+          <View className="mx-3 mb-4">
+            <Text className="text-xs font-medium text-gray-600 tracking-widest uppercase mb-2">MODULES</Text>
             <NavigationCard
               title="Customers"
               subtitle="Manage contacts & ledgers"
@@ -95,33 +95,33 @@ export default function HomeScreen() {
               title="Bills"
               subtitle="Manage bills & invoices"
               icon="document-text-outline"
-              style={styles.navCardSpace}
+              className="mt-1"
             />
             <NavigationCard
               title="Stock"
               subtitle="Track inventory"
               icon="cube-outline"
               onPress={() => router.push('/(tabs)/stock')}
-              style={styles.navCardSpace}
+              className="mt-1"
             />
           </View>
 
           {/* Recent Activity */}
-          <View style={styles.section}>
-            <View style={styles.sectionHeader}>
-              <Text style={styles.sectionLabel}>RECENT ACTIVITY</Text>
+          <View className="mx-3 mb-4">
+            <View className="flex-row items-center justify-between mb-2">
+              <Text className="text-xs font-medium text-gray-600 tracking-widest uppercase">RECENT ACTIVITY</Text>
               <TouchableOpacity onPress={() => {}}>
-                <Ionicons name="chevron-forward" size={18} color={Colors.gray[500]} />
+                <Ionicons name="chevron-forward" size={18} color="#9E9E9E" />
               </TouchableOpacity>
             </View>
 
             {loading ? (
-              <Card style={styles.emptyCard}>
-                <Text style={styles.emptyText}>Loading...</Text>
+              <Card className="items-center p-4">
+                <Text className="text-sm text-gray-600">Loading...</Text>
               </Card>
             ) : summary?.recentTransactions.length === 0 ? (
-              <Card style={styles.emptyCard}>
-                <Text style={styles.emptyText}>No recent activity</Text>
+              <Card className="items-center p-4">
+                <Text className="text-sm text-gray-600">No recent activity</Text>
               </Card>
             ) : (
               <FlatList
@@ -129,7 +129,7 @@ export default function HomeScreen() {
                 keyExtractor={(item) => item.id}
                 horizontal
                 showsHorizontalScrollIndicator={false}
-                contentContainerStyle={styles.activityList}
+                contentContainerClassName="gap-2 pr-3"
                 renderItem={({ item }) => <ActivityCard transaction={item} />}
               />
             )}
@@ -144,144 +144,10 @@ function ActivityCard({ transaction }: { transaction: RecentTransaction }) {
   const amount = formatAmount(transaction.amount);
   const name = transaction.customerName || 'Unknown';
   return (
-    <Card style={styles.activityCard}>
-      <Text style={styles.activityTime}>{formatTimestamp(transaction.date)}</Text>
-      <Text style={styles.activityName}>{name}</Text>
-      <Text style={styles.activityAmount}>{amount}</Text>
+    <Card className="w-40 p-3 items-start">
+      <Text className="text-xs text-gray-600 mb-1">{formatTimestamp(transaction.date)}</Text>
+      <Text className="text-sm font-medium text-black mb-0.5">{name}</Text>
+      <Text className="text-base font-semibold text-black">{amount}</Text>
     </Card>
   );
 }
-
-const styles = StyleSheet.create({
-  safeArea: {
-    flex: 1,
-    backgroundColor: Colors.white,
-  },
-  container: {
-    flex: 1,
-  },
-  header: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingHorizontal: Spacing.md,
-    paddingVertical: Spacing.sm,
-    borderBottomWidth: 1,
-    borderBottomColor: Colors.border,
-  },
-  headerButton: {
-    padding: 6,
-  },
-  headerTitle: {
-    fontSize: FontSize.lg,
-    fontWeight: FontWeight.bold,
-    color: Colors.black,
-  },
-  scrollView: {
-    flex: 1,
-  },
-  summaryCard: {
-    margin: Spacing.md,
-    padding: Spacing.lg,
-    alignItems: 'center',
-  },
-  summaryLabel: {
-    fontSize: FontSize.xs,
-    fontWeight: FontWeight.medium,
-    color: Colors.textSecondary,
-    letterSpacing: 1,
-    textTransform: 'uppercase',
-  },
-  summaryAmount: {
-    fontSize: 40,
-    fontWeight: FontWeight.bold,
-    color: Colors.black,
-    marginVertical: Spacing.sm,
-  },
-  viewLedgerBtn: {
-    alignSelf: 'stretch',
-    marginVertical: Spacing.sm,
-  },
-  balanceBreakdown: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-around',
-    width: '100%',
-    marginTop: Spacing.sm,
-    paddingTop: Spacing.sm,
-    borderTopWidth: 1,
-    borderTopColor: Colors.divider,
-  },
-  breakdownDivider: {
-    width: 1,
-    height: 30,
-    backgroundColor: Colors.divider,
-  },
-  breakdownLabel: {
-    fontSize: FontSize.xs,
-    fontWeight: FontWeight.medium,
-    color: Colors.textSecondary,
-  },
-  breakdownAmount: {
-    fontSize: FontSize.md,
-    fontWeight: FontWeight.semibold,
-    color: Colors.black,
-  },
-  breakdownRight: {
-    alignItems: 'flex-end',
-  },
-  section: {
-    marginHorizontal: Spacing.md,
-    marginBottom: Spacing.lg,
-  },
-  sectionLabel: {
-    fontSize: FontSize.xs,
-    fontWeight: FontWeight.medium,
-    color: Colors.textSecondary,
-    letterSpacing: 1,
-    textTransform: 'uppercase',
-    marginBottom: Spacing.sm,
-  },
-  sectionHeader: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    marginBottom: Spacing.sm,
-  },
-  navCardSpace: {
-    marginTop: Spacing.xs,
-  },
-  activityList: {
-    gap: Spacing.sm,
-    paddingRight: Spacing.md,
-  },
-  activityCard: {
-    width: 160,
-    padding: Spacing.md,
-    alignItems: 'flex-start',
-  },
-  activityTime: {
-    fontSize: FontSize.xs,
-    color: Colors.textSecondary,
-    marginBottom: Spacing.xs,
-  },
-  activityName: {
-    fontSize: FontSize.sm,
-    fontWeight: FontWeight.medium,
-    color: Colors.black,
-    marginBottom: 2,
-  },
-  activityAmount: {
-    fontSize: FontSize.md,
-    fontWeight: FontWeight.semibold,
-    color: Colors.black,
-  },
-  emptyCard: {
-    alignItems: 'center',
-    padding: Spacing.lg,
-  },
-  emptyText: {
-    fontSize: FontSize.sm,
-    color: Colors.textSecondary,
-  },
-});

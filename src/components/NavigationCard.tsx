@@ -1,13 +1,4 @@
-import {
-  View,
-  Text,
-  StyleSheet,
-  TouchableOpacity,
-  GestureResponderEvent,
-  StyleProp,
-  ViewStyle,
-} from 'react-native';
-import { Colors, BorderRadius, FontSize, FontWeight, Spacing } from '@/constants/theme';
+import { View, Text, TouchableOpacity, GestureResponderEvent } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 
 interface NavigationCardProps {
@@ -15,69 +6,28 @@ interface NavigationCardProps {
   subtitle: string;
   icon: React.ComponentProps<typeof Ionicons>['name'];
   onPress?: (event: GestureResponderEvent) => void;
-  style?: StyleProp<ViewStyle>;
+  className?: string;
 }
 
-export function NavigationCard({ title, subtitle, icon, onPress, style }: NavigationCardProps) {
+export function NavigationCard({ title, subtitle, icon, onPress, className }: NavigationCardProps) {
   return (
     <TouchableOpacity
-      style={[styles.card, style]}
+      className={`bg-white border border-gray-200 rounded-lg my-1 ${className ?? ''}`}
       onPress={onPress}
       activeOpacity={0.7}
     >
-      <View style={styles.cardContent}>
-        <View style={styles.cardLeft}>
-          <View style={styles.iconContainer}>
-            <Ionicons name={icon} size={22} color={Colors.black} />
+      <View className="flex-row items-center justify-between p-3">
+        <View className="flex-row items-center gap-2">
+          <View className="w-10 h-10 rounded-lg bg-gray-100 items-center justify-center">
+            <Ionicons name={icon} size={22} color="#000000" />
           </View>
-          <View style={styles.textContainer}>
-            <Text style={styles.title}>{title}</Text>
-            <Text style={styles.subtitle}>{subtitle}</Text>
+          <View className="gap-0.5">
+            <Text className="text-base font-semibold text-black">{title}</Text>
+            <Text className="text-sm text-gray-600">{subtitle}</Text>
           </View>
         </View>
-        <Ionicons name="chevron-forward" size={20} color={Colors.gray[500]} />
+        <Ionicons name="chevron-forward" size={20} color="#9E9E9E" />
       </View>
     </TouchableOpacity>
   );
 }
-
-const styles = StyleSheet.create({
-  card: {
-    backgroundColor: Colors.card,
-    borderWidth: 1,
-    borderColor: Colors.border,
-    borderRadius: BorderRadius.md,
-    marginVertical: Spacing.xs,
-  },
-  cardContent: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    padding: Spacing.md,
-  },
-  cardLeft: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: Spacing.sm,
-  },
-  iconContainer: {
-    width: 40,
-    height: 40,
-    borderRadius: BorderRadius.md,
-    backgroundColor: Colors.gray[100],
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  textContainer: {
-    gap: 2,
-  },
-  title: {
-    fontSize: FontSize.md,
-    fontWeight: FontWeight.semibold,
-    color: Colors.black,
-  },
-  subtitle: {
-    fontSize: FontSize.sm,
-    color: Colors.textSecondary,
-  },
-});

@@ -1,21 +1,21 @@
+import '../../global.css';
 import { Stack } from 'expo-router';
-import { Colors, FontSize, FontWeight } from '@/constants/theme';
 
 export default function RootLayout() {
   return (
     <Stack
       screenOptions={{
         headerStyle: {
-          backgroundColor: Colors.white,
+          backgroundColor: '#FFFFFF',
         },
         headerTitleStyle: {
-          color: Colors.black,
-          fontSize: FontSize.md,
-          fontWeight: FontWeight.semibold,
+          color: '#000000',
+          fontSize: 16,
+          fontWeight: '600',
         },
-        headerTintColor: Colors.black,
+        headerTintColor: '#000000',
         contentStyle: {
-          backgroundColor: Colors.background,
+          backgroundColor: '#FFFFFF',
         },
       }}
     >
