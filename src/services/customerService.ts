@@ -1,5 +1,5 @@
 import { Customer } from '@/types';
-import { transformCustomer, getDb } from '@/services/db';
+import { transformCustomer, getDb, getCustomerBalance } from '@/services/db';
 
 export async function getAllCustomers(): Promise<Customer[]> {
   const db = await getDb();
@@ -86,4 +86,26 @@ export async function searchCustomers(query: string): Promise<Customer[]> {
     `%${query}%`
   );
   return rows.map(transformCustomer).filter((c): c is Customer => c !== null);
+}
+
+export type CustomerWithBalance = Customer & { balance: number };
+
+export async function getCustomersWithBalance(
+  query?: string
+): Promise<CustomerWithBalance[]> {
+  const db = await getDb();
+  const searchSql = query
+    ? 'SELECT * FROM customers WHERE name LIKE ? OR phone LIKE ? ORDER BY name ASC'
+    : 'SELECT * FROM customers ORDER BY name ASC';
+  const params = query ? [`%${query}%`, `%${query}%`] : [];
+
+  const rows = await db.getAllAsync<Record<string, unknown>>(searchSql, ...params);
+  const customers = rows.map(transformCustomer).filter((c): c is Customer => c !== null);
+
+  const result: CustomerWithBalance[] = [];
+  for (const customer of customers) {
+    const summary = await getCustomerBalance(customer.id);
+    result.push({ ...customer, balance: summary.balance });
+  }
+  return result;
 }
