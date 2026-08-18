@@ -74,7 +74,7 @@ export default function CustomersScreen() {
         {/* Add Customer button */}
         <TouchableOpacity
           className="flex-row items-center justify-center gap-1.5 py-2 px-3 rounded-lg border border-gray-400 bg-white self-start mb-3"
-          onPress={() => {}}
+          onPress={() => router.push('/customer/add')}
           activeOpacity={0.7}
         >
           <Ionicons name="person-add-outline" size={18} color="#000000" />

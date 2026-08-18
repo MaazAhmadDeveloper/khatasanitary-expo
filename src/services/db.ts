@@ -1,6 +1,6 @@
-import * as SQLite from 'expo-sqlite';
-import type { SQLiteDatabase } from 'expo-sqlite';
 import { AppSettings, Bill, BillItem, Customer, CustomerSummary, Stock, Transaction } from '@/types';
+import type { SQLiteDatabase } from 'expo-sqlite';
+import * as SQLite from 'expo-sqlite';
 
 const DATABASE_NAME = 'khata_sanitary.db';
 const DATABASE_VERSION = 1;
@@ -232,7 +232,7 @@ export async function getDefaultSettings(): Promise<AppSettings> {
     ownerName: existing?.ownerName ?? '',
     address: existing?.address ?? null,
     phone: existing?.phone ?? null,
-    currencySymbol: existing?.currencySymbol ?? '₹',
+    currencySymbol: existing?.currencySymbol ?? 'Rs',
     createdAt: 0,
     updatedAt: 0,
   };

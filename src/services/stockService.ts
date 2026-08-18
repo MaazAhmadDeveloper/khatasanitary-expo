@@ -97,3 +97,21 @@ export async function searchStock(query: string): Promise<Stock[]> {
   );
   return rows.map(transformStock).filter((s): s is Stock => s !== null);
 }
+
+export async function getStockCategories(): Promise<string[]> {
+  const db = await getDb();
+  const rows = await db.getAllAsync<{ category: string | null }>(
+    "SELECT DISTINCT category FROM stock WHERE category IS NOT NULL AND TRIM(category) != '' ORDER BY category ASC"
+  );
+  return rows.map((r) => r.category as string).filter(Boolean);
+}
+
+export async function decrementStockQuantity(stockId: string, quantity: number): Promise<void> {
+  const db = await getDb();
+  await db.runAsync(
+    'UPDATE stock SET quantity = MAX(quantity - ?, 0), updated_at = ? WHERE id = ?',
+    quantity,
+    Date.now(),
+    stockId
+  );
+}

@@ -1,15 +1,15 @@
-import { View, Text, FlatList, TouchableOpacity, ActivityIndicator } from 'react-native';
-import { useRouter, useLocalSearchParams, useFocusEffect, useNavigation } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
+import { useFocusEffect, useLocalSearchParams, useNavigation, useRouter } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
+import { ActivityIndicator, FlatList, Text, TouchableOpacity, View } from 'react-native';
 
+import { TransactionRow } from '@/components/TransactionRow';
 import { Avatar } from '@/components/ui/Avatar';
 import { Card } from '@/components/ui/Card';
-import { TransactionRow } from '@/components/TransactionRow';
 import { getCustomer } from '@/services/customerService';
-import { getTransactionsForCustomer } from '@/services/transactionService';
 import { getCustomerBalance } from '@/services/db';
-import type { Customer, Transaction, CustomerSummary } from '@/types';
+import { getTransactionsForCustomer } from '@/services/transactionService';
+import type { Customer, CustomerSummary, Transaction } from '@/types';
 
 type TransactionWithBalance = Transaction & { runningBalance: number };
 
@@ -93,10 +93,10 @@ export default function CustomerLedgerScreen() {
   const netBalance = balance.balance;
   const netBalanceText =
     netBalance > 0
-      ? `₹${netBalance.toLocaleString('en-IN')}`
+      ? `Rs${netBalance.toLocaleString('en-IN')}`
       : netBalance < 0
-      ? `-₹${Math.abs(netBalance).toLocaleString('en-IN')}`
-      : '₹0';
+      ? `-Rs${Math.abs(netBalance).toLocaleString('en-IN')}`
+      : 'Rs0';
 
   return (
     <View className="flex-1 bg-white">
@@ -109,7 +109,10 @@ export default function CustomerLedgerScreen() {
               <Text className="text-xs font-medium text-gray-600 tracking-widest uppercase">Settings</Text>
               <Text className="text-sm text-gray-600 mt-0.5">Manage customer</Text>
             </View>
-            <TouchableOpacity className="flex-row items-center gap-1 px-2 py-1.5 border border-gray-400 rounded" onPress={() => {}}>
+            <TouchableOpacity
+              className="flex-row items-center gap-1 px-2 py-1.5 border border-gray-400 rounded"
+              onPress={() => router.push(`/customer/report?id=${customer.id}`)}
+            >
               <Ionicons name="document-text-outline" size={16} color="#000000" />
               <Text className="text-sm font-medium text-black">Report</Text>
             </TouchableOpacity>
@@ -124,14 +127,14 @@ export default function CustomerLedgerScreen() {
             <View className="items-center">
               <Text className="text-xs text-gray-600 mb-0.5">Total You Gave</Text>
               <Text className="text-base font-semibold text-black">
-                ₹{balance.totalGave.toLocaleString('en-IN')}
+                Rs{balance.totalGave.toLocaleString('en-IN')}
               </Text>
             </View>
             <View className="w-px h-6 bg-gray-100" />
             <View className="items-center">
               <Text className="text-xs text-gray-600 mb-0.5">Total You Got</Text>
               <Text className="text-base font-semibold text-black">
-                ₹{balance.totalGot.toLocaleString('en-IN')}
+                Rs{balance.totalGot.toLocaleString('en-IN')}
               </Text>
             </View>
           </View>
@@ -173,7 +176,7 @@ export default function CustomerLedgerScreen() {
           className="flex-1 flex-row items-center justify-center gap-1.5 py-3 border-r border-gray-200"
           onPress={() =>
             router.push(
-              `/transaction/add?customerId=${customer.id}&customerName=${encodeURIComponent(customer.name)}`
+              `/transaction/add?customerId=${customer.id}&customerName=${encodeURIComponent(customer.name)}&type=gave`
             )
           }
           activeOpacity={0.7}
@@ -185,7 +188,7 @@ export default function CustomerLedgerScreen() {
           className="flex-1 flex-row items-center justify-center gap-1.5 py-3"
           onPress={() =>
             router.push(
-              `/transaction/add?customerId=${customer.id}&customerName=${encodeURIComponent(customer.name)}`
+              `/transaction/add?customerId=${customer.id}&customerName=${encodeURIComponent(customer.name)}&type=got`
             )
           }
           activeOpacity={0.7}

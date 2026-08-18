@@ -43,10 +43,10 @@ export default function HomeScreen() {
       <View className="flex-1">
         {/* Header */}
         <View className="flex-row items-center justify-between px-3 py-2 border-b border-gray-200">
-          <TouchableOpacity className="p-1.5" onPress={() => {}}>
+          {/* <TouchableOpacity className="p-1.5" onPress={() => {}}>
             <Ionicons name="menu" size={24} color="#000000" />
-          </TouchableOpacity>
-          <Text className="text-lg font-bold text-black">H-F</Text>
+          </TouchableOpacity> */}
+          <Text className="text-lg font-bold text-black">Khata Sanitary</Text>
           <Badge
             label="Backup: Ready"
             variant="gray"

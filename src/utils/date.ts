@@ -1,3 +1,7 @@
+export function now(): number {
+  return Date.now();
+}
+
 export function formatTimestamp(ts: number): string {
   const date = new Date(ts);
   const now = new Date();

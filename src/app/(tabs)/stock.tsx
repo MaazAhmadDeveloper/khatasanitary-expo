@@ -1,22 +1,32 @@
-import { View, Text, FlatList, TouchableOpacity, ActivityIndicator } from 'react-native';
+import { View, Text, FlatList, TouchableOpacity, ActivityIndicator, Alert } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
-import { useCallback, useState } from 'react';
-import { useFocusEffect } from 'expo-router';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { useFocusEffect, useRouter } from 'expo-router';
 
 import { SearchInput } from '@/components/ui/Input';
 import { StockItemCard } from '@/components/StockItemCard';
-import { getAllStock } from '@/services/stockService';
+import { deleteStock, getAllStock, getStockCategories } from '@/services/stockService';
 import type { Stock } from '@/types';
 
-const STATIC_CATEGORIES = ['All Items', 'Groceries', 'Electronics', 'Hardware'];
+const STATIC_CATEGORIES = ['Groceries', 'Electronics', 'Hardware'];
 
 export default function StockScreen() {
+  const router = useRouter();
   const [stock, setStock] = useState<Stock[]>([]);
   const [filtered, setFiltered] = useState<Stock[]>([]);
+  const [categories, setCategories] = useState<string[]>(['All Items', ...STATIC_CATEGORIES]);
   const [search, setSearch] = useState('');
   const [activeCategory, setActiveCategory] = useState('All Items');
   const [loading, setLoading] = useState(true);
+
+  const searchRef = useRef(search);
+  const activeCategoryRef = useRef(activeCategory);
+
+  useEffect(() => {
+    searchRef.current = search;
+    activeCategoryRef.current = activeCategory;
+  }, [search, activeCategory]);
 
   const applyFilters = (items: Stock[], query: string, category: string) => {
     let result = items;
@@ -32,22 +42,24 @@ export default function StockScreen() {
     setFiltered(result);
   };
 
+  const loadStock = useCallback(async () => {
+    setLoading(true);
+    try {
+      const [data, dbCategories] = await Promise.all([getAllStock(), getStockCategories()]);
+      setStock(data);
+      setCategories(['All Items', ...new Set([...STATIC_CATEGORIES, ...dbCategories])]);
+      applyFilters(data, searchRef.current, activeCategoryRef.current);
+    } catch (e) {
+      console.error('Failed to load stock', e);
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
   useFocusEffect(
     useCallback(() => {
-      async function loadStock() {
-        setLoading(true);
-        try {
-          const data = await getAllStock();
-          setStock(data);
-          applyFilters(data, '', 'All Items');
-        } catch (e) {
-          console.error('Failed to load stock', e);
-        } finally {
-          setLoading(false);
-        }
-      }
       loadStock();
-    }, [])
+    }, [loadStock])
   );
 
   const onSearchChange = (text: string) => {
@@ -58,6 +70,20 @@ export default function StockScreen() {
   const onSelectCategory = (category: string) => {
     setActiveCategory(category);
     applyFilters(stock, search, category);
+  };
+
+  const handleDelete = async (item: Stock) => {
+    try {
+      await deleteStock(item.id);
+      await loadStock();
+    } catch (e) {
+      console.error('Failed to delete stock item', e);
+      Alert.alert('Error', 'Failed to delete item');
+    }
+  };
+
+  const openEdit = (item: Stock) => {
+    router.push(`/stock/${item.id}`);
   };
 
   return (
@@ -83,11 +109,11 @@ export default function StockScreen() {
 
         {/* Filter chips */}
         <FlatList
-          data={STATIC_CATEGORIES}
+          data={categories}
           keyExtractor={(item) => item}
           horizontal
           showsHorizontalScrollIndicator={false}
-          contentContainerClassName="gap-2 pb-2 h-10"
+          contentContainerClassName="gap-2 pb-0 h-10"
           renderItem={({ item }) => (
             <Chip
               label={item}
@@ -109,7 +135,14 @@ export default function StockScreen() {
           <FlatList
             data={filtered}
             keyExtractor={(item) => item.id}
-            renderItem={({ item }) => <StockItemCard stock={item} />}
+            renderItem={({ item }) => (
+              <StockItemCard
+                stock={item}
+                onPress={openEdit}
+                onEdit={openEdit}
+                onDelete={handleDelete}
+              />
+            )}
             showsVerticalScrollIndicator={false}
           />
         )}
@@ -118,7 +151,7 @@ export default function StockScreen() {
         <TouchableOpacity
           className="absolute bottom-6 right-6 w-14 h-14 rounded-full bg-black items-center justify-center shadow-md elevation-4"
           activeOpacity={0.7}
-          onPress={() => {}}
+          onPress={() => router.push('/stock/add')}
         >
           <Ionicons name="add" size={28} color="#FFFFFF" />
         </TouchableOpacity>

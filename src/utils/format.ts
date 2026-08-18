@@ -1,4 +1,4 @@
-export const CurrencySymbol = '₹';
+export const CurrencySymbol = 'Rs';
 
 export function formatAmount(amount: number): string {
   const abs = Math.abs(amount);

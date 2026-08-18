@@ -1,6 +1,6 @@
-import { View, Text, TouchableOpacity } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
 import type { Transaction } from '@/types';
+import { Ionicons } from '@expo/vector-icons';
+import { Text, TouchableOpacity, View } from 'react-native';
 
 interface TransactionRowProps {
   transaction: Transaction;
@@ -11,8 +11,8 @@ interface TransactionRowProps {
 export function TransactionRow({ transaction, runningBalance, onPress }: TransactionRowProps) {
   const isGot = transaction.type === 'got';
   const amount = transaction.amount;
-  const amountText = `₹${amount.toLocaleString('en-IN')}`;
-  const balanceText = runningBalance !== undefined ? `Bal: ₹${runningBalance.toLocaleString('en-IN')}` : '';
+  const amountText = `Rs${amount.toLocaleString('en-IN')}`;
+  const balanceText = runningBalance !== undefined ? `Bal: Rs${runningBalance.toLocaleString('en-IN')}` : '';
 
   return (
     <TouchableOpacity

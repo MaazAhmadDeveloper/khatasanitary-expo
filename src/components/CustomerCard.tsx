@@ -1,7 +1,7 @@
-import { View, Text, TouchableOpacity } from 'react-native';
 import { Avatar } from '@/components/ui/Avatar';
 import { Badge } from '@/components/ui/Badge';
 import type { Customer } from '@/types';
+import { Text, TouchableOpacity, View } from 'react-native';
 
 interface CustomerCardProps {
   customer: Customer & { balance?: number };
@@ -16,10 +16,10 @@ export function CustomerCard({ customer, onPress }: CustomerCardProps) {
 
   const balanceText =
     balance > 0
-      ? `₹${Math.abs(balance).toLocaleString('en-IN')}`
+      ? `Rs${Math.abs(balance).toLocaleString('en-IN')}`
       : balance < 0
-      ? `-₹${Math.abs(balance).toLocaleString('en-IN')}`
-      : '₹0';
+      ? `-Rs${Math.abs(balance).toLocaleString('en-IN')}`
+      : 'Rs0';
 
   const badgeVariantMap = {
     give: 'outline' as const,

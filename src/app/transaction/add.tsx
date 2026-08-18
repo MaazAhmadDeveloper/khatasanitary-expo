@@ -1,17 +1,19 @@
-import { View, Text, ScrollView, TouchableOpacity, TextInput, Modal, FlatList, Alert } from 'react-native';
-import { useRouter, useLocalSearchParams, useNavigation } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
+import { useLocalSearchParams, useNavigation, useRouter } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
+import { Alert, FlatList, Modal, ScrollView, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { Card } from '@/components/ui/Card';
-import { Button } from '@/components/ui/Button';
 import { Avatar } from '@/components/ui/Avatar';
-import { getAllCustomers } from '@/services/customerService';
-import { getAllStock } from '@/services/stockService';
+import { Button } from '@/components/ui/Button';
+import { Card } from '@/components/ui/Card';
 import { createBill, createBillItem } from '@/services/billService';
-import { formatAmount } from '@/utils/format';
+import { getAllCustomers } from '@/services/customerService';
+import { createTransaction } from '@/services/transactionService';
+import { decrementStockQuantity, getAllStock } from '@/services/stockService';
 import type { Customer, Stock } from '@/types';
+import { formatAmount } from '@/utils/format';
+import { now } from '@/utils/date';
 
 interface BillItemEntry {
   id: string;
@@ -33,9 +35,14 @@ function generateBillNumber(): string {
 export default function AddTransactionScreen() {
   const router = useRouter();
   const navigation = useNavigation();
-  const { customerId, customerName } = useLocalSearchParams<{ customerId?: string; customerName?: string }>();
+  const { customerId, customerName, type } = useLocalSearchParams<{
+    customerId?: string;
+    customerName?: string;
+    type?: string;
+  }>();
 
   const [billNumber] = useState(generateBillNumber());
+  const [billType, setBillType] = useState<'gave' | 'got'>(type === 'gave' ? 'gave' : 'got');
   const [selectedCustomer, setSelectedCustomer] = useState<Customer | null>(null);
   const [customers, setCustomers] = useState<Customer[]>([]);
   const [stockItems, setStockItems] = useState<Stock[]>([]);
@@ -116,6 +123,13 @@ export default function AddTransactionScreen() {
     }
 
     const stockMatch = stockItems.find((s) => s.name === itemName);
+    if (stockMatch && parseFloat(quantity) > stockMatch.quantity) {
+      Alert.alert(
+        'Insufficient stock',
+        `Only ${stockMatch.quantity} ${stockMatch.unit ?? 'pc'} of "${stockMatch.name}" available in stock`
+      );
+      return;
+    }
     const entry: BillItemEntry = {
       id: `item_${Date.now()}_${Math.random().toString(36).slice(2, 9)}`,
       name: itemName,
@@ -155,7 +169,7 @@ export default function AddTransactionScreen() {
         totalAmount: grandTotal,
         amountPaid: 0,
         status: 'pending',
-        date: Date.now(),
+        date: now(),
         notes: null,
       });
 
@@ -169,7 +183,19 @@ export default function AddTransactionScreen() {
           price: parseFloat(item.price),
           total: itemTotal,
         });
+        if (item.stockId) {
+          await decrementStockQuantity(item.stockId, parseFloat(item.quantity));
+        }
       }
+
+      await createTransaction({
+        customerId: selectedCustomer.id,
+        type: billType,
+        amount: grandTotal,
+        note: billNumber,
+        date: now(),
+        relatedBillId: bill.id,
+      });
 
       router.back();
     } catch (e) {
@@ -178,11 +204,11 @@ export default function AddTransactionScreen() {
     }
   };
 
-  const today = new Date().toLocaleDateString('en-IN', {
-    day: '2-digit',
-    month: 'short',
-    year: 'numeric',
-  });
+  const today = (() => {
+    const now = new Date();
+    const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    return `${months[now.getMonth()]} ${now.getDate()}, ${now.getFullYear()}`;
+  })();
 
   return (
     <SafeAreaView className="flex-1 bg-white">
@@ -264,6 +290,8 @@ export default function AddTransactionScreen() {
             variant="primary"
             size="md"
             fullWidth
+            icon={<Ionicons name="add" size={18} color="#FFFFFF" />}
+            iconPosition="left"
             onPress={handleAddItem}
           />
         </Card>
@@ -285,10 +313,10 @@ export default function AddTransactionScreen() {
                     <View className="flex-1 gap-0.5">
                       <Text className="text-base font-semibold text-black">{item.name}</Text>
                       <Text className="text-sm text-gray-600">
-                        {item.quantity} x ₹{parseFloat(item.price).toFixed(2)}
+                        {item.quantity} x Rs{parseFloat(item.price).toFixed(2)}
                       </Text>
                     </View>
-                    <Text className="text-base font-semibold text-black mx-3">₹{itemTotal.toFixed(2)}</Text>
+                    <Text className="text-base font-semibold text-black mx-3">Rs{itemTotal.toFixed(2)}</Text>
                     <TouchableOpacity
                       className="p-1"
                       onPress={() => handleRemoveItem(item.id)}
@@ -383,7 +411,7 @@ export default function AddTransactionScreen() {
                 <View>
                   <Text className="text-base font-semibold text-black mb-0.5">{item.name}</Text>
                   <Text className="text-sm text-gray-600">
-                    Stock: {item.quantity} {item.unit ?? 'pc'} • ₹{item.sellingPrice ?? 0}
+                    Stock: {item.quantity} {item.unit ?? 'pc'} • Rs{item.sellingPrice ?? 0}
                   </Text>
                 </View>
               </TouchableOpacity>
