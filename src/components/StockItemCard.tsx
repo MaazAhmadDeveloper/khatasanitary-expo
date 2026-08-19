@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Alert, Modal, Text, TouchableOpacity, View } from 'react-native';
+import { Alert, Keyboard, Modal, Text, TouchableOpacity, View } from 'react-native';
 import { Badge } from '@/components/ui/Badge';
 import type { Stock } from '@/types';
 import { Ionicons } from '@expo/vector-icons';
@@ -55,7 +55,10 @@ export function StockItemCard({ stock, onPress, onEdit, onDelete }: StockItemCar
           </View>
           <TouchableOpacity
             className="p-1.5 ml-1"
-            onPress={() => setMenuVisible(true)}
+            onPress={() => {
+              Keyboard.dismiss();
+              setMenuVisible(true);
+            }}
             hitSlop={8}
           >
             <Ionicons name="ellipsis-vertical" size={18} color="#616161" />

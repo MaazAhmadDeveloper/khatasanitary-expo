@@ -1,7 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useLocalSearchParams, useNavigation, useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { Alert, FlatList, Modal, ScrollView, Text, TextInput, TouchableOpacity, View } from 'react-native';
+import { Alert, FlatList, Keyboard, Modal, ScrollView, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Button } from '@/components/ui/Button';
@@ -432,6 +432,7 @@ export default function AddTransactionScreen() {
           <TouchableOpacity
             className="flex-row items-center justify-between border border-gray-200 rounded-lg px-3 py-2 mb-2"
             onPress={() => {
+              Keyboard.dismiss();
               setItemSearch('');
               setShowItemModal(true);
             }}

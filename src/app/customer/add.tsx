@@ -3,7 +3,7 @@ import { useRouter, useNavigation } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { useEffect, useState } from 'react';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import * as Contacts from 'expo-contacts';
+import { Contact } from 'expo-contacts';
 
 import { createCustomer } from '@/services/customerService';
 
@@ -22,12 +22,12 @@ export default function AddCustomerScreen() {
   const handleImportContact = async () => {
     setImporting(true);
     try {
-      const contact = await Contacts.presentContactPickerAsync();
+      const contact = await Contact.presentPicker();
       if (contact) {
-        const fullName = contact.name;
-        const phone = contact.phoneNumbers?.[0]?.number;
+        const fullName = await contact.getFullName();
+        const phones = await contact.getPhones();
         if (fullName) setName(fullName);
-        if (phone) setPhone(phone);
+        if (phones?.[0]?.number) setPhone(phones[0].number);
       }
     } catch (e) {
       console.error('Failed to import contact', e);
