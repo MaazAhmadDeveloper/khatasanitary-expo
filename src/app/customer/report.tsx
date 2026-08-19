@@ -172,6 +172,10 @@ export default function CustomerReportScreen() {
     try {
       await Print.printAsync({ html: buildReportHtml() });
     } catch (e) {
+      const message = e instanceof Error ? e.message : String(e);
+      if (message.includes('PrintIncompleteException')) {
+        return;
+      }
       console.error('Failed to export report', e);
     }
   };

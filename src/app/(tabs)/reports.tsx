@@ -177,6 +177,10 @@ export default function ReportsScreen() {
     try {
       await Print.printAsync({ html: buildReportHtml() });
     } catch (e) {
+      const message = e instanceof Error ? e.message : String(e);
+      if (message.includes('PrintIncompleteException')) {
+        return;
+      }
       console.error('Failed to export report', e);
     } finally {
       setExporting(false);
@@ -187,7 +191,7 @@ export default function ReportsScreen() {
     <SafeAreaView className="flex-1 bg-white">
       <View className="flex-1">
         {/* Header */}
-        <View className="flex-row items-center justify-between px-3 py-2 border-b border-gray-200">
+        {/* <View className="flex-row items-center justify-between px-3 py-2 border-b border-gray-200">
           <TouchableOpacity className="p-1.5" onPress={() => {}}>
             <Ionicons name="menu" size={24} color="#000000" />
           </TouchableOpacity>
@@ -195,7 +199,7 @@ export default function ReportsScreen() {
           <TouchableOpacity className="p-1.5" onPress={handleExportPDF} hitSlop={8}>
             <Ionicons name="print-outline" size={22} color="#000000" />
           </TouchableOpacity>
-        </View>
+        </View> */}
 
         <ScrollView className="flex-1 px-3" showsVerticalScrollIndicator={false}>
           {/* Report Title Block */}
