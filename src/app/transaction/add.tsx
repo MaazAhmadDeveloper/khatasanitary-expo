@@ -2,7 +2,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useLocalSearchParams, useNavigation, useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Alert, FlatList, Keyboard, Modal, ScrollView, Text, TextInput, TouchableOpacity, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
@@ -49,6 +49,7 @@ function generateBillNumber(): string {
 export default function AddTransactionScreen() {
   const router = useRouter();
   const navigation = useNavigation();
+  const insets = useSafeAreaInsets();
   const { customerId, transactionId, type } = useLocalSearchParams<{
     customerId?: string;
     transactionId?: string;
@@ -574,7 +575,7 @@ export default function AddTransactionScreen() {
         transparent={false}
         onRequestClose={() => setShowItemModal(false)}
       >
-        <SafeAreaView className="flex-1 bg-white">
+        <View className="flex-1 bg-white" style={{ paddingTop: insets.top }}>
           <View className="flex-row items-center justify-between px-3 py-2 border-b border-gray-200">
             <TouchableOpacity onPress={() => setShowItemModal(false)} hitSlop={8}>
               <Ionicons name="close" size={24} color="#000000" />
@@ -633,7 +634,7 @@ export default function AddTransactionScreen() {
               </View>
             }
           />
-        </SafeAreaView>
+        </View>
       </Modal>
     </SafeAreaView>
   );
