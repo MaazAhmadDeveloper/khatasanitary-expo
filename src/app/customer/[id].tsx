@@ -1,12 +1,13 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useFocusEffect, useLocalSearchParams, useNavigation, useRouter } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
-import { ActivityIndicator, FlatList, Text, TouchableOpacity, View } from 'react-native';
+import { ActivityIndicator, Alert, FlatList, Keyboard, Modal, Text, TouchableOpacity, View } from 'react-native';
 
 import { TransactionRow } from '@/components/TransactionRow';
 import { Avatar } from '@/components/ui/Avatar';
 import { Card } from '@/components/ui/Card';
 import { getCustomer } from '@/services/customerService';
+import { deleteCustomerCascade } from '@/services/customerService';
 import { getCustomerBalance } from '@/services/db';
 import { getTransactionsForCustomer } from '@/services/transactionService';
 import type { Customer, CustomerSummary, Transaction } from '@/types';
@@ -21,6 +22,8 @@ export default function CustomerLedgerScreen() {
   const [transactions, setTransactions] = useState<TransactionWithBalance[]>([]);
   const [balance, setBalance] = useState<CustomerSummary | null>(null);
   const [loading, setLoading] = useState(true);
+  const [menuVisible, setMenuVisible] = useState(false);
+  const [deleting, setDeleting] = useState(false);
 
   const loadData = useCallback(async () => {
     if (!id) return;
@@ -75,13 +78,45 @@ export default function CustomerLedgerScreen() {
           </TouchableOpacity>
         ),
         headerRight: () => (
-          <TouchableOpacity onPress={() => {}} hitSlop={8}>
+          <TouchableOpacity
+            onPress={() => {
+              Keyboard.dismiss();
+              setMenuVisible(true);
+            }}
+            hitSlop={8}
+          >
             <Ionicons name="ellipsis-vertical" size={22} color="#000000" />
           </TouchableOpacity>
         ),
       });
     }
   }, [customer, navigation, router]);
+
+  const handleDeleteCustomer = () => {
+    setMenuVisible(false);
+    Alert.alert(
+      'Delete Customer',
+      `Delete "${customer?.name}" and all their transactions? Stock from their bills will be restored.`,
+      [
+        { text: 'Cancel', style: 'cancel' },
+        {
+          text: 'Delete',
+          style: 'destructive',
+          onPress: async () => {
+            setDeleting(true);
+            try {
+              await deleteCustomerCascade(id);
+              router.back();
+            } catch (e) {
+              console.error('Failed to delete customer', e);
+              Alert.alert('Error', 'Failed to delete customer');
+              setDeleting(false);
+            }
+          },
+        },
+      ]
+    );
+  };
 
   const openEdit = (txn: Transaction) => {
     router.push(`/transaction/add?transactionId=${txn.id}`);
@@ -203,6 +238,45 @@ export default function CustomerLedgerScreen() {
           <Text className="text-sm font-medium text-black">You Got</Text>
         </TouchableOpacity>
       </View>
+
+      {/* Actions Menu */}
+      <Modal
+        visible={menuVisible}
+        transparent
+        animationType="fade"
+        onRequestClose={() => setMenuVisible(false)}
+      >
+        <View className="flex-1 justify-end bg-black/40">
+          <TouchableOpacity
+            className="flex-1"
+            onPress={() => setMenuVisible(false)}
+            activeOpacity={1}
+          />
+          <View className="bg-white rounded-t-2xl p-4 pb-8">
+            <Text className="text-xs font-medium text-gray-500 uppercase tracking-widest mb-1">
+              {customer.name}
+            </Text>
+            <TouchableOpacity
+              className="flex-row items-center gap-3 py-3"
+              onPress={handleDeleteCustomer}
+              disabled={deleting}
+              activeOpacity={0.7}
+            >
+              <Ionicons name="trash-outline" size={20} color="#DC2626" />
+              <Text className="text-base text-red-600">
+                {deleting ? 'Deleting...' : 'Delete Customer'}
+              </Text>
+            </TouchableOpacity>
+            <TouchableOpacity
+              className="bg-gray-100 rounded-lg py-3 items-center mt-2"
+              onPress={() => setMenuVisible(false)}
+              activeOpacity={0.7}
+            >
+              <Text className="text-base font-medium text-black">Cancel</Text>
+            </TouchableOpacity>
+          </View>
+        </View>
+      </Modal>
     </View>
   );
 }

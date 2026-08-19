@@ -5,11 +5,11 @@
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
-    "scheme": "digikhata",
+    "scheme": "Khata Sanitary",
     "userInterfaceStyle": "automatic",
     "ios": {
       "icon": "./assets/expo.icon",
-      "bundleIdentifier": "com.maazahmaddev.digikhata",
+      "bundleIdentifier": "com.maazahmaddev.khatasanitary",
       "infoPlist": {
         "ITSAppUsesNonExemptEncryption": false
       }

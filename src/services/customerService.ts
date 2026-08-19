@@ -1,5 +1,8 @@
 import { Customer } from '@/types';
 import { transformCustomer, getDb, getCustomerBalance } from '@/services/db';
+import { getTransactionsForCustomer } from '@/services/transactionService';
+import { deleteBill, getBillItems } from '@/services/billService';
+import { incrementStockQuantity } from '@/services/stockService';
 
 export async function getAllCustomers(): Promise<Customer[]> {
   const db = await getDb();
@@ -75,6 +78,24 @@ export async function updateCustomer(id: string, customer: Partial<Customer>): P
 
 export async function deleteCustomer(id: string): Promise<void> {
   const db = await getDb();
+  await db.runAsync('DELETE FROM customers WHERE id = ?', id);
+}
+
+export async function deleteCustomerCascade(id: string): Promise<void> {
+  const db = await getDb();
+  const transactions = await getTransactionsForCustomer(id);
+  for (const txn of transactions) {
+    if (txn.relatedBillId) {
+      const items = await getBillItems(txn.relatedBillId);
+      for (const item of items) {
+        if (item.stockId) {
+          await incrementStockQuantity(item.stockId, item.quantity);
+        }
+      }
+      await deleteBill(txn.relatedBillId);
+    }
+  }
+  await db.runAsync('DELETE FROM transactions WHERE customer_id = ?', id);
   await db.runAsync('DELETE FROM customers WHERE id = ?', id);
 }
 

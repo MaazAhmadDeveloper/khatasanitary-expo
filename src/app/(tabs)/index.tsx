@@ -130,7 +130,12 @@ export default function HomeScreen() {
                 horizontal
                 showsHorizontalScrollIndicator={false}
                 contentContainerClassName="gap-2 pr-3"
-                renderItem={({ item }) => <ActivityCard transaction={item} />}
+                renderItem={({ item }) => (
+                  <ActivityCard
+                    transaction={item}
+                    onPress={() => router.push(`/customer/${item.customerId}`)}
+                  />
+                )}
               />
             )}
           </View>
@@ -140,14 +145,22 @@ export default function HomeScreen() {
   );
 }
 
-function ActivityCard({ transaction }: { transaction: RecentTransaction }) {
+function ActivityCard({
+  transaction,
+  onPress,
+}: {
+  transaction: RecentTransaction;
+  onPress: () => void;
+}) {
   const amount = formatAmount(transaction.amount);
   const name = transaction.customerName || 'Unknown';
   return (
-    <Card className="w-40 p-3 items-start">
-      <Text className="text-xs text-gray-600 mb-1">{formatTimestamp(transaction.date)}</Text>
-      <Text className="text-sm font-medium text-black mb-0.5">{name}</Text>
-      <Text className="text-base font-semibold text-black">{amount}</Text>
-    </Card>
+    <TouchableOpacity onPress={onPress} activeOpacity={0.7}>
+      <Card className="w-40 p-3 items-start">
+        <Text className="text-xs text-gray-600 mb-1">{formatTimestamp(transaction.date)}</Text>
+        <Text className="text-sm font-medium text-black mb-0.5">{name}</Text>
+        <Text className="text-base font-semibold text-black">{amount}</Text>
+      </Card>
+    </TouchableOpacity>
   );
 }

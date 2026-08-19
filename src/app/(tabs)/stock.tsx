@@ -104,7 +104,7 @@ export default function StockScreen() {
           keyExtractor={(item) => item}
           horizontal
           showsHorizontalScrollIndicator={false}
-          className="grow-0"
+          className="grow-0 mb-3"
           contentContainerClassName="gap-2 pb-0 h-10"
           renderItem={({ item }) => (
             <Chip
