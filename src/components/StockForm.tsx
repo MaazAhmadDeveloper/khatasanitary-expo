@@ -1,8 +1,8 @@
 import { useState } from 'react';
 import { ScrollView, Text, TextInput, TouchableOpacity, View, Alert } from 'react-native';
 
-const CATEGORY_OPTIONS = ['Groceries', 'Electronics', 'Hardware'];
-const UNIT_OPTIONS = ['kg', 'pcs', 'box', 'liter', 'meter'];
+const CATEGORY_OPTIONS = ['CP Fittings', 'Pipes & Drainage'];
+const UNIT_OPTIONS = ['pcs', 'box', 'meter'];
 
 export interface StockFormValues {
   name: string;
@@ -55,7 +55,7 @@ export function StockForm({ initialValues, submitLabel, onSubmit }: StockFormPro
   const [customCategory, setCustomCategory] = useState(
     initialCategory !== '' && !CATEGORY_OPTIONS.includes(initialCategory) ? initialCategory : ''
   );
-  const [unit, setUnit] = useState(UNIT_OPTIONS.includes(initialUnit) ? initialUnit : '');
+  const [unit, setUnit] = useState(UNIT_OPTIONS.includes(initialUnit) ? initialUnit : 'pcs');
   const [showCustomUnit, setShowCustomUnit] = useState(
     initialUnit !== '' && !UNIT_OPTIONS.includes(initialUnit)
   );
@@ -137,7 +137,7 @@ export function StockForm({ initialValues, submitLabel, onSubmit }: StockFormPro
             <Text className="text-xs font-medium text-gray-600 uppercase tracking-widest mb-2">Item Name</Text>
             <TextInput
               className="border border-gray-300 rounded-lg p-3 text-base text-black"
-              placeholder="e.g., Premium Rice"
+              placeholder="e.g., Waste Pipe 2 inch"
               placeholderTextColor="#9E9E9E"
               value={name}
               onChangeText={setName}
@@ -208,7 +208,7 @@ export function StockForm({ initialValues, submitLabel, onSubmit }: StockFormPro
 
           {/* Sale Price */}
           <View>
-            <Text className="text-xs font-medium text-gray-600 uppercase tracking-widest mb-2">Sale Price (₹)</Text>
+            <Text className="text-xs font-medium text-gray-600 uppercase tracking-widest mb-2">Sale Price (Rs)</Text>
             <TextInput
               className="border border-gray-300 rounded-lg p-3 text-base text-black"
               placeholder="0.00"

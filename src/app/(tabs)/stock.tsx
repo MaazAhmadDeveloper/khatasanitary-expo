@@ -9,7 +9,7 @@ import { StockItemCard } from '@/components/StockItemCard';
 import { deleteStock, getAllStock, getStockCategories } from '@/services/stockService';
 import type { Stock } from '@/types';
 
-const STATIC_CATEGORIES = ['Groceries', 'Electronics', 'Hardware'];
+const STATIC_CATEGORIES = ['CP Fittings', 'Pipes & Drainage'];
 
 export default function StockScreen() {
   const router = useRouter();

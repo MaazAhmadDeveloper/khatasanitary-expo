@@ -72,6 +72,7 @@ export default function AddTransactionScreen() {
   const [billId, setBillId] = useState<string | null>(null);
   const [txnCustomerId, setTxnCustomerId] = useState<string | null>(null);
   const [oldStockQty, setOldStockQty] = useState<Record<string, number>>({});
+  const [menuVisible, setMenuVisible] = useState(false);
 
   useEffect(() => {
     navigation.setOptions({
@@ -85,7 +86,13 @@ export default function AddTransactionScreen() {
         </TouchableOpacity>
       ),
       headerRight: () => (
-        <TouchableOpacity onPress={() => {}} hitSlop={8}>
+        <TouchableOpacity
+          onPress={() => {
+            Keyboard.dismiss();
+            setMenuVisible(true);
+          }}
+          hitSlop={8}
+        >
           <Ionicons name="ellipsis-vertical" size={22} color="#000000" />
         </TouchableOpacity>
       ),
@@ -362,6 +369,7 @@ export default function AddTransactionScreen() {
   };
 
   const handleDeleteBill = () => {
+    setMenuVisible(false);
     if (!transactionId) return;
     Alert.alert('Delete Entry', 'Delete this bill and transaction? Stock will be restored.', [
       { text: 'Cancel', style: 'cancel' },
@@ -547,15 +555,6 @@ export default function AddTransactionScreen() {
 
       {/* Sticky Bottom Action Bar */}
       <View className="flex-row items-center gap-2 px-3 py-3 border-t border-gray-200 bg-white">
-        {isEditing ? (
-          <TouchableOpacity
-            className="border border-gray-300 rounded-lg px-4 py-3 items-center justify-center"
-            onPress={handleDeleteBill}
-            activeOpacity={0.7}
-          >
-            <Ionicons name="trash-outline" size={20} color="#000000" />
-          </TouchableOpacity>
-        ) : null}
         <View className="flex-1">
           <Button
             title={isEditing ? 'Update Bill' : 'Save Bill'}
@@ -567,6 +566,50 @@ export default function AddTransactionScreen() {
           />
         </View>
       </View>
+
+      {/* Actions Menu */}
+      <Modal
+        visible={menuVisible}
+        transparent
+        animationType="fade"
+        onRequestClose={() => setMenuVisible(false)}
+      >
+        <View className="flex-1 justify-end bg-black/40">
+          <TouchableOpacity
+            className="flex-1"
+            onPress={() => setMenuVisible(false)}
+            activeOpacity={1}
+          />
+          <View className="bg-white rounded-t-2xl p-4 pb-8">
+            {isEditing ? (
+              <>
+                <Text className="text-xs font-medium text-gray-500 uppercase tracking-widest mb-1">
+                  {billNumber}
+                </Text>
+                <TouchableOpacity
+                  className="flex-row items-center gap-3 py-3"
+                  onPress={handleDeleteBill}
+                  activeOpacity={0.7}
+                >
+                  <Ionicons name="trash-outline" size={20} color="#DC2626" />
+                  <Text className="text-base text-red-600">Delete Bill</Text>
+                </TouchableOpacity>
+              </>
+            ) : (
+              <Text className="text-xs font-medium text-gray-500 uppercase tracking-widest mb-1">
+                Bill options
+              </Text>
+            )}
+            <TouchableOpacity
+              className="bg-gray-100 rounded-lg py-3 items-center mt-2"
+              onPress={() => setMenuVisible(false)}
+              activeOpacity={0.7}
+            >
+              <Text className="text-base font-medium text-black">Cancel</Text>
+            </TouchableOpacity>
+          </View>
+        </View>
+      </Modal>
 
       {/* Item Selection Modal */}
       <Modal

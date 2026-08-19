@@ -3,6 +3,7 @@ import * as Print from 'expo-print';
 import { useFocusEffect, useLocalSearchParams, useNavigation, useRouter } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
 import { ActivityIndicator, ScrollView, Text, TouchableOpacity, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { getCustomer } from '@/services/customerService';
 import { getCustomerBalance } from '@/services/db';
@@ -202,7 +203,7 @@ export default function CustomerReportScreen() {
   });
 
   return (
-    <View className="flex-1 bg-white">
+    <SafeAreaView className="flex-1 bg-white" edges={['top', 'bottom']}>
       {/* Header Bar */}
       <View className="flex-row items-center justify-between px-3 py-3 border-b border-gray-200 bg-white">
         <TouchableOpacity onPress={() => router.back()} hitSlop={8}>
@@ -310,6 +311,6 @@ export default function CustomerReportScreen() {
       <View className="flex-row border-t border-gray-200 bg-white">
         {tabItems}
       </View>
-    </View>
+    </SafeAreaView>
   );
 }
