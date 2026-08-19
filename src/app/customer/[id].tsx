@@ -22,40 +22,41 @@ export default function CustomerLedgerScreen() {
   const [balance, setBalance] = useState<CustomerSummary | null>(null);
   const [loading, setLoading] = useState(true);
 
-  useFocusEffect(
-    useCallback(() => {
-      async function loadData() {
-        if (!id) return;
-        setLoading(true);
-        try {
-          const [cust, txns, bal] = await Promise.all([
-            getCustomer(id),
-            getTransactionsForCustomer(id),
-            getCustomerBalance(id),
-          ]);
-          setCustomer(cust);
-          setBalance(bal);
+  const loadData = useCallback(async () => {
+    if (!id) return;
+    setLoading(true);
+    try {
+      const [cust, txns, bal] = await Promise.all([
+        getCustomer(id),
+        getTransactionsForCustomer(id),
+        getCustomerBalance(id),
+      ]);
+      setCustomer(cust);
+      setBalance(bal);
 
-          // Compute running balances (transactions are ordered newest first)
-          let currentBalance = bal.balance;
-          const withBalance: TransactionWithBalance[] = [];
-          for (const t of txns) {
-            withBalance.push({ ...t, runningBalance: currentBalance });
-            if (t.type === 'gave') {
-              currentBalance -= t.amount;
-            } else {
-              currentBalance += t.amount;
-            }
-          }
-          setTransactions(withBalance);
-        } catch (e) {
-          console.error('Failed to load customer data', e);
-        } finally {
-          setLoading(false);
+      // Compute running balances (transactions are ordered newest first)
+      let currentBalance = bal.balance;
+      const withBalance: TransactionWithBalance[] = [];
+      for (const t of txns) {
+        withBalance.push({ ...t, runningBalance: currentBalance });
+        if (t.type === 'gave') {
+          currentBalance -= t.amount;
+        } else {
+          currentBalance += t.amount;
         }
       }
+      setTransactions(withBalance);
+    } catch (e) {
+      console.error('Failed to load customer data', e);
+    } finally {
+      setLoading(false);
+    }
+  }, [id]);
+
+  useFocusEffect(
+    useCallback(() => {
       loadData();
-    }, [id])
+    }, [loadData])
   );
 
   // Set custom header once customer is loaded
@@ -81,6 +82,10 @@ export default function CustomerLedgerScreen() {
       });
     }
   }, [customer, navigation, router]);
+
+  const openEdit = (txn: Transaction) => {
+    router.push(`/transaction/add?transactionId=${txn.id}`);
+  };
 
   if (loading || !customer || !balance) {
     return (
@@ -162,6 +167,7 @@ export default function CustomerLedgerScreen() {
                 <TransactionRow
                   transaction={item}
                   runningBalance={item.runningBalance}
+                  onPress={openEdit}
                 />
               )}
               showsVerticalScrollIndicator={false}

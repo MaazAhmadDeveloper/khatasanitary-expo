@@ -1,5 +1,7 @@
 import { Transaction } from '@/types';
 import { transformTransaction, getDb } from '@/services/db';
+import { deleteBill, getBillItems } from '@/services/billService';
+import { incrementStockQuantity } from '@/services/stockService';
 
 export async function getAllTransactions(): Promise<Transaction[]> {
   const db = await getDb();
@@ -52,4 +54,54 @@ export async function createTransaction(
 export async function deleteTransaction(id: string): Promise<void> {
   const db = await getDb();
   await db.runAsync('DELETE FROM transactions WHERE id = ?', id);
+}
+
+export async function updateTransaction(
+  id: string,
+  updates: Partial<Pick<Transaction, 'type' | 'amount' | 'note' | 'date'>>
+): Promise<void> {
+  const db = await getDb();
+  const fields: string[] = [];
+  const values: (string | number | null)[] = [];
+  if (updates.type !== undefined) {
+    fields.push('type = ?');
+    values.push(updates.type);
+  }
+  if (updates.amount !== undefined) {
+    fields.push('amount = ?');
+    values.push(updates.amount);
+  }
+  if (updates.note !== undefined) {
+    fields.push('note = ?');
+    values.push(updates.note ?? null);
+  }
+  if (updates.date !== undefined) {
+    fields.push('date = ?');
+    values.push(updates.date);
+  }
+  if (fields.length === 0) {
+    return;
+  }
+  values.push(Date.now(), id);
+  await db.runAsync(
+    `UPDATE transactions SET ${fields.join(', ')}, updated_at = ? WHERE id = ?`,
+    ...values
+  );
+}
+
+export async function deleteTransactionCascade(id: string): Promise<void> {
+  const txn = await getTransaction(id);
+  if (!txn) {
+    return;
+  }
+  if (txn.relatedBillId) {
+    const items = await getBillItems(txn.relatedBillId);
+    for (const item of items) {
+      if (item.stockId) {
+        await incrementStockQuantity(item.stockId, item.quantity);
+      }
+    }
+    await deleteBill(txn.relatedBillId);
+  }
+  await deleteTransaction(id);
 }

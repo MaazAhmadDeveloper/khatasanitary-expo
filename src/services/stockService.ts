@@ -115,3 +115,13 @@ export async function decrementStockQuantity(stockId: string, quantity: number):
     stockId
   );
 }
+
+export async function incrementStockQuantity(stockId: string, quantity: number): Promise<void> {
+  const db = await getDb();
+  await db.runAsync(
+    'UPDATE stock SET quantity = quantity + ?, updated_at = ? WHERE id = ?',
+    quantity,
+    Date.now(),
+    stockId
+  );
+}

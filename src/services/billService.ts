@@ -75,7 +75,37 @@ export async function updateBillPayment(id: string, amountPaid: number): Promise
   await db.runAsync('UPDATE bills SET amount_paid = ? WHERE id = ?', amountPaid, id);
 }
 
+export async function updateBill(
+  id: string,
+  updates: Partial<Pick<Bill, 'totalAmount' | 'notes'>>
+): Promise<void> {
+  const db = await getDb();
+  const fields: string[] = [];
+  const values: (string | number | null)[] = [];
+  if (updates.totalAmount !== undefined) {
+    fields.push('total_amount = ?');
+    values.push(updates.totalAmount);
+  }
+  if (updates.notes !== undefined) {
+    fields.push('notes = ?');
+    values.push(updates.notes);
+  }
+  if (fields.length === 0) {
+    return;
+  }
+  values.push(Date.now(), id);
+  await db.runAsync(
+    `UPDATE bills SET ${fields.join(', ')}, updated_at = ? WHERE id = ?`,
+    ...values
+  );
+}
+
 export async function deleteBill(id: string): Promise<void> {
   const db = await getDb();
   await db.runAsync('DELETE FROM bills WHERE id = ?', id);
+}
+
+export async function deleteBillItems(billId: string): Promise<void> {
+  const db = await getDb();
+  await db.runAsync('DELETE FROM bill_items WHERE bill_id = ?', billId);
 }

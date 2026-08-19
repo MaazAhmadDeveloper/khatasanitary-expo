@@ -53,15 +53,6 @@ export default function CustomersScreen() {
   return (
     <SafeAreaView className="flex-1 bg-white">
       <View className="flex-1 px-3">
-        {/* Header */}
-        <View className="flex-row items-center justify-between py-2 border-b border-gray-200">
-          <TouchableOpacity className="p-1.5" onPress={() => {}}>
-            <Ionicons name="menu" size={24} color="#000000" />
-          </TouchableOpacity>
-          <Text className="text-base font-semibold text-black flex-1 text-center">Business Ledger</Text>
-          <View className="w-9" />
-        </View>
-
         {/* Search */}
         <View className="my-3">
           <SearchInput

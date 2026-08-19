@@ -1,19 +1,13 @@
-import {
-  Contact,
-  ContactField,
-  ContactsSortOrder,
-  getPermissionsAsync,
-  requestPermissionsAsync,
-} from 'expo-contacts';
+import * as Contacts from 'expo-contacts';
 import { ImportedContact } from '@/types';
 
 export async function requestContactsPermission(): Promise<boolean> {
-  const { status } = await requestPermissionsAsync();
+  const { status } = await Contacts.requestPermissionsAsync();
   return status === 'granted';
 }
 
 export async function hasContactsPermission(): Promise<boolean> {
-  const { status } = await getPermissionsAsync();
+  const { status } = await Contacts.getPermissionsAsync();
   return status === 'granted';
 }
 
@@ -26,16 +20,19 @@ export async function loadContacts(): Promise<ImportedContact[]> {
     }
   }
 
-  const contacts = await Contact.getAllDetails(
-    [ContactField.FULL_NAME, ContactField.PHONES, ContactField.GIVEN_NAME, ContactField.FAMILY_NAME],
-    {
-      sortOrder: ContactsSortOrder.GivenName,
-    }
-  );
+  const { data } = await Contacts.getContactsAsync({
+    fields: [
+      Contacts.Fields.Name,
+      Contacts.Fields.FirstName,
+      Contacts.Fields.LastName,
+      Contacts.Fields.PhoneNumbers,
+    ],
+    sort: Contacts.SortTypes.FirstName,
+  });
 
   const list: ImportedContact[] = [];
-  for (const contact of contacts) {
-    const phone = contact.phones?.[0]?.number;
+  for (const contact of data) {
+    const phone = contact.phoneNumbers?.[0]?.number;
     if (!phone) {
       continue;
     }
@@ -43,13 +40,12 @@ export async function loadContacts(): Promise<ImportedContact[]> {
     if (!cleanedPhone) {
       continue;
     }
-    const fullName = (contact as { fullName?: string }).fullName;
-    const givenName = (contact as { givenName?: string }).givenName;
-    const familyName = (contact as { familyName?: string }).familyName;
     const name =
-      fullName || [givenName, familyName].filter(Boolean).join(' ') || 'Unknown';
+      contact.name ||
+      [contact.firstName, contact.lastName].filter(Boolean).join(' ') ||
+      'Unknown';
     list.push({
-      id: contact.id,
+      id: contact.id!,
       name,
       phone: cleanedPhone,
     });
