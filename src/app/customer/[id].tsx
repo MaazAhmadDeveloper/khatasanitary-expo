@@ -6,8 +6,7 @@ import { ActivityIndicator, Alert, FlatList, Keyboard, Modal, Text, TouchableOpa
 import { TransactionRow } from '@/components/TransactionRow';
 import { Avatar } from '@/components/ui/Avatar';
 import { Card } from '@/components/ui/Card';
-import { getCustomer } from '@/services/customerService';
-import { deleteCustomerCascade } from '@/services/customerService';
+import { deleteCustomerCascade, getCustomer } from '@/services/customerService';
 import { getCustomerBalance } from '@/services/db';
 import { getTransactionsForCustomer } from '@/services/transactionService';
 import type { Customer, CustomerSummary, Transaction } from '@/types';

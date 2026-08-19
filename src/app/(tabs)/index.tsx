@@ -8,15 +8,32 @@ import { Card } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
 import { Badge } from '@/components/ui/Badge';
 import { NavigationCard } from '@/components/NavigationCard';
+import { BackupSettingsModal } from '@/components/BackupSettingsModal';
 import { getDashboardSummary } from '@/services/dashboardService';
 import { formatTimestamp } from '@/utils/date';
 import { formatAmount } from '@/utils/format';
 import type { DashboardSummary, RecentTransaction } from '@/services/dashboardService';
+import type { BackupStatus } from '@/services/backupService';
+
+const BACKUP_LABELS: Record<BackupStatus, string> = {
+  ready: 'Backup: Ready',
+  syncing: 'Backup: Syncing',
+  failed: 'Backup: Failed',
+};
 
 export default function HomeScreen() {
   const router = useRouter();
   const [summary, setSummary] = useState<DashboardSummary | null>(null);
   const [loading, setLoading] = useState(true);
+  const [backupStatus, setBackupStatus] = useState<BackupStatus>('ready');
+  const [backupModalVisible, setBackupModalVisible] = useState(false);
+
+  const loadBackupStatus = useCallback(() => {
+    import('@/services/backupService')
+      .then((mod) => mod.getBackupState())
+      .then((state) => setBackupStatus(state.backupStatus))
+      .catch(() => {});
+  }, []);
 
   useFocusEffect(
     useCallback(() => {
@@ -31,7 +48,8 @@ export default function HomeScreen() {
         }
       }
       loadSummary();
-    }, [])
+      loadBackupStatus();
+    }, [loadBackupStatus])
   );
 
   const totalBalance = summary?.totalBalance ?? 0;
@@ -47,11 +65,13 @@ export default function HomeScreen() {
             <Ionicons name="menu" size={24} color="#000000" />
           </TouchableOpacity> */}
           <Text className="text-lg font-bold text-black">Khata Sanitary</Text>
-          <Badge
-            label="Backup: Ready"
-            variant="gray"
-            size="sm"
-          />
+          <TouchableOpacity onPress={() => setBackupModalVisible(true)} activeOpacity={0.7}>
+            <Badge
+              label={BACKUP_LABELS[backupStatus]}
+              variant={backupStatus === 'failed' ? 'default' : 'gray'}
+              size="sm"
+            />
+          </TouchableOpacity>
         </View>
 
         <ScrollView
@@ -92,16 +112,17 @@ export default function HomeScreen() {
               onPress={() => router.push('/(tabs)/customers')}
             />
             <NavigationCard
-              title="Bills"
-              subtitle="Manage bills & invoices"
-              icon="document-text-outline"
-              className="mt-1"
-            />
-            <NavigationCard
               title="Stock"
               subtitle="Track inventory"
               icon="cube-outline"
               onPress={() => router.push('/(tabs)/stock')}
+              className="mt-1"
+              />
+            <NavigationCard
+              title="Reports"
+              subtitle="View analytics & insights"
+              icon="analytics-outline"
+              onPress={() => router.push('/(tabs)/reports')}
               className="mt-1"
             />
           </View>
@@ -141,6 +162,14 @@ export default function HomeScreen() {
           </View>
         </ScrollView>
       </View>
+
+      <BackupSettingsModal
+        visible={backupModalVisible}
+        onClose={() => {
+          setBackupModalVisible(false);
+          loadBackupStatus();
+        }}
+      />
     </SafeAreaView>
   );
 }

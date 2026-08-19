@@ -1,7 +1,24 @@
 import '../../global.css';
 import { Stack } from 'expo-router';
+import { useEffect } from 'react';
 
 export default function RootLayout() {
+  useEffect(() => {
+    (async () => {
+      try {
+        const backupService = await import('@/services/backupService');
+        const state = await backupService.getBackupState();
+        if (state.autoBackupFrequency === 'off') {
+          return;
+        }
+        const { applyAutoBackupFrequency } = await import('@/services/backgroundBackupTask');
+        await applyAutoBackupFrequency();
+      } catch (e) {
+        console.warn('Background backup unavailable', e);
+      }
+    })();
+  }, []);
+
   return (
     <Stack
       screenOptions={{
