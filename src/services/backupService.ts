@@ -23,6 +23,7 @@ export interface BackupResult {
 }
 
 const BACKUP_BUCKET = 'backups';
+const BACKUP_FILE_PATH = 'app.db';
 const STATE_KEY = 'backupState';
 const DEVICE_ID_KEY = 'backupDeviceId';
 const DEFAULT_STATE: BackupState = {
@@ -155,13 +156,12 @@ export async function uploadBackupToSupabase(snapshot: File): Promise<BackupResu
   }
 
   const deviceId = await getDeviceId();
-  const filePath = `${deviceId}/app.db`;
   const size = snapshot.size;
   const bytes = await snapshot.bytes();
 
   const { error: uploadError } = await supabase.storage
     .from(BACKUP_BUCKET)
-    .upload(filePath, bytes, {
+    .upload(BACKUP_FILE_PATH, bytes, {
       upsert: true,
       contentType: 'application/octet-stream',
     });
@@ -172,7 +172,7 @@ export async function uploadBackupToSupabase(snapshot: File): Promise<BackupResu
   try {
     const { error: insertError } = await supabase.from('user_backups').insert({
       user_id: deviceId,
-      file_path: filePath,
+      file_path: BACKUP_FILE_PATH,
       file_size_bytes: size,
     });
     if (insertError) {
@@ -211,6 +211,7 @@ export async function performBackup(): Promise<BackupResult> {
 export interface RemoteBackupInfo {
   time: number;
   size: number;
+  filePath: string;
 }
 
 export async function getRemoteBackupInfo(): Promise<RemoteBackupInfo | null> {
@@ -218,11 +219,9 @@ export async function getRemoteBackupInfo(): Promise<RemoteBackupInfo | null> {
     return null;
   }
   try {
-    const deviceId = await getDeviceId();
     const { data, error } = await supabase
       .from('user_backups')
-      .select('created_at, file_size_bytes')
-      .eq('user_id', deviceId)
+      .select('created_at, file_size_bytes, file_path')
       .order('created_at', { ascending: false })
       .limit(1)
       .maybeSingle();
@@ -230,7 +229,11 @@ export async function getRemoteBackupInfo(): Promise<RemoteBackupInfo | null> {
       return null;
     }
     const time = Date.parse(data.created_at as string);
-    return { time: Number.isNaN(time) ? 0 : time, size: Number(data.file_size_bytes ?? 0) };
+    return {
+      time: Number.isNaN(time) ? 0 : time,
+      size: Number(data.file_size_bytes ?? 0),
+      filePath: (data.file_path as string) || BACKUP_FILE_PATH,
+    };
   } catch (e) {
     console.warn('Failed to fetch remote backup info', e);
     return null;
@@ -241,18 +244,28 @@ export async function restoreLatestBackup(): Promise<void> {
   if (!isSupabaseConfigured()) {
     throw new Error('Supabase is not configured');
   }
-  const deviceId = await getDeviceId();
-  const filePath = `${deviceId}/app.db`;
 
-  const { data, error } = await supabase.storage.from(BACKUP_BUCKET).download(filePath);
-  if (error) {
-    throw new Error(`Download failed: ${error.message}`);
-  }
-  if (!data) {
-    throw new Error('No backup found');
+  const remoteInfo = await getRemoteBackupInfo();
+  if (!remoteInfo) {
+    throw new Error('No backup found yet. Back up your data first.');
   }
 
-  const bytes = new Uint8Array(await data.arrayBuffer());
+  const { data: signedUrlData, error: urlError } = await supabase.storage
+    .from(BACKUP_BUCKET)
+    .createSignedUrl(remoteInfo.filePath, 60);
+  if (urlError || !signedUrlData?.signedUrl) {
+    throw new Error('Failed to get a backup download link. Please try again.');
+  }
+
+  const downloadDir = new Directory(Paths.cache, 'backup-downloads');
+  if (!downloadDir.exists) {
+    downloadDir.create({ intermediates: true, idempotent: true });
+  }
+  const tempFile = new File(downloadDir, 'restore.db');
+  if (tempFile.exists) {
+    tempFile.delete();
+  }
+  await File.downloadFileAsync(signedUrlData.signedUrl, tempFile);
 
   const db = await getDb();
   const dbPath = db.databasePath;
@@ -270,9 +283,7 @@ export async function restoreLatestBackup(): Promise<void> {
     }
   }
 
-  const restored = new File(dbPath);
-  restored.create({ overwrite: true });
-  restored.write(bytes);
+  await tempFile.copy(new File(dbPath));
 
   await getDb();
 }

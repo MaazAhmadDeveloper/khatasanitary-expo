@@ -8,7 +8,7 @@ export async function getAllBills(): Promise<Bill[]> {
   );
   return rows.map(transformBill).filter((b): b is Bill => b !== null);
 }
-
+ 
 export async function getBill(id: string): Promise<Bill | null> {
   const db = await getDb();
   const row = await db.getFirstAsync<Record<string, unknown>>(
